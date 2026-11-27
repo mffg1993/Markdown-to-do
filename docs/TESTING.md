@@ -7,6 +7,9 @@ Use a disposable test list in My-Todo-Lists before storing important data.
 - [ ] Create Test.md; sync and verify GitHub commit.
 - [ ] Add three tasks; toggle completion and verify literal Markdown changes.
 - [ ] Rename a task containing Unicode; sync and verify text.
+- [ ] Cycle each priority circle through all four states; verify Markdown emoji prefixes and removal.
+- [ ] Check, rename and move a prioritized task and verify its priority remains intact.
+- [ ] Paste a prioritized Markdown task and confirm its circle appears; sync and verify another device shows the same priority.
 - [ ] Reorder using arrows and drag handles.
 - [ ] Add nested tasks, move parent, collapse and expand.
 - [ ] Move a top-level task between headings.

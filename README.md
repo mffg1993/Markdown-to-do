@@ -1,4 +1,4 @@
-# Markdown Tasks — v2.0
+# Markdown Tasks — v2.1
 
 Chrome extension for managing Markdown-based to-do lists with automatic bidirectional GitHub synchronization, task editing, checkboxes, subtasks and drag-and-drop reordering across multiple devices.
 
@@ -28,6 +28,7 @@ Do not paste tokens into chat, source code, or Markdown. They are stored locally
 | File selector | Open any root-level .md file |
 | New list | Create a Markdown file |
 | Checkbox | Mark complete/incomplete |
+| Priority circle | Cycle unassigned → high → medium → low → unassigned |
 | Add | Append a task |
 | Pencil or double-click | Edit task text |
 | Up/down | Reorder sibling tasks |
@@ -42,15 +43,19 @@ Do not paste tokens into chat, source code, or Markdown. They are stored locally
 | Reload remote | Discard dirty local draft and reload |
 | Open tab | Use a larger editor |
 
+## Task priorities
+
+Click the circle beside a task to cycle ⚪ unassigned, 🔴 high, 🟠 medium, 🟢 low, then back to unassigned. The priority is independent of completion and does not reorder tasks. It is stored as an emoji prefix immediately after the Markdown checkbox (no prefix for unassigned), e.g. `- [ ] 🔴 Important task`. Existing plain tasks require no migration. A leading red, orange or green circle followed by whitespace is interpreted as a priority marker. Raw Markdown and direct GitHub edits can set the same marker. Older extension versions show the marker as part of the task title.
+
 ## Example
 
 ```markdown
 # Research
 
 ## Experiments
-- [ ] Analyze data
-- [x] Calibrate setup
-- [ ] Prepare figures
+- [ ] 🔴 Analyze data
+- [x] 🟢 Calibrate setup
+- [ ] 🟠 Prepare figures
     - [ ] Export plots
     - [ ] Check labels
 
