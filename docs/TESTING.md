@@ -58,6 +58,15 @@ Use an initialized disposable private repository and a separate scoped token. Do
 - [ ] Revoke test token; verify error handling and preserved drafts.
 - [ ] Export drafts, update using same directory, reload and verify settings.
 
+### Notes, colored headings and progress
+
+- [ ] Verify six-color heading cycle, section totals and stability during filtering.
+- [ ] Add, edit, clear and sync multiline notes on parent and child tasks.
+- [ ] Verify notes move with tasks, survive rename/completion/priority changes and do not alter unrelated content.
+- [ ] Verify stale note saves preserve the open draft and reject overwriting changed source.
+- [ ] Check ring at 0%, partial completion and 100%, then reopen a completed task.
+- [ ] Verify filters and collapsing do not change progress, notes are not counted, and reduced motion disables animation.
+
 ## Release gate
 
-Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.3.0. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.
+Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.4.0, including notes and progress. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.

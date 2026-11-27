@@ -22,6 +22,10 @@ parse returns lines, original newline convention, tasks and heading records. Tas
 
 Priority values 0–3 represent unassigned/high/medium/low; the persisted form is an optional emoji prefix after the checkbox. filterTasks returns match, visible-task and visible-heading sets without changing source. The UI displays nonmatching ancestors as context and disables structural operations while filtered.
 
+## Notes and progress
+
+readTaskNotes identifies the consecutive explicit Note block immediately below a task. modify with kind notes replaces only that block. Task block operations move/delete its notes with it. Note editing uses the original file snapshot and the existing worker edit message. Stale edits are rejected. completionStats counts all parsed checkboxes; sectionStats counts a heading subtree. The ring is SVG/CSS, with reduced-motion support. Colors derive from heading order. Filtering does not alter totals or Markdown.
+
 ## TXT conversion
 
 textToMarkdown uses deterministic heuristics to convert UTF-8 plain text to a checklist. The browser reads local files with File.text(). Conversion and preview stay local until Apply; the worker receives a normal edit message or a new-list message with initialText. Downloading the preview does not mutate storage. Limits are approximately 1 MB input file and 1 million characters per applied preview.

@@ -12,6 +12,8 @@
 | Different computers disagree | Verify the same data repository, successful upload and retrieval; sync on both. |
 | Import looks wrong | Edit the Markdown preview before Apply; ambiguous text is heuristic. |
 | Duplicate filename | Pick a different name or select the existing file and append. |
+| Note save blocked | Copy the draft, reopen the task after refreshing, then save against the current list. |
+| Progress differs from filtered count | The ring counts the whole selected file including subtasks. |
 | Raw draft blocks editing | Apply or export the raw draft first. |
 | Extension update loses settings | Reload the original unpacked directory or reconnect; remote data remains in GitHub. |
 

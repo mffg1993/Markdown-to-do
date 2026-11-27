@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 — Private beta
+
+Added pastel section headings and completion counts, editable multiline Markdown-backed task notes, and an animated whole-list completion ring with reduced-motion support. Updated tests and documentation. Live browser validation remains pending.
+
 ## 2.3.0 — Private beta
 
 Release preparation: consolidated user, installation, architecture, testing, troubleshooting, contribution, security and deployment documentation; added a runtime-only packaging script. Automated model tests pass; live Chrome and cross-device acceptance are pending.

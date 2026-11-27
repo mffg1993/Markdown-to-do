@@ -15,6 +15,7 @@ Select a root-level Markdown file in the dropdown. New list creates a new .md fi
 | Plus beside task | Add a subtask |
 | Triangle | Collapse a heading or nested task |
 | Cross | Delete a task and its nested content after confirmation |
+| Note icon | Add, view, edit or clear task notes |
 | Priority circle | Cycle unassigned, high, medium, low, unassigned |
 | Priority / Status | Filter the selected file |
 | Clear | Restore the unfiltered view |
@@ -38,6 +39,23 @@ Select a root-level Markdown file in the dropdown. New list creates a new .md fi
 ATX headings (# through ######) define categories. Use standard checkbox markers. Four spaces per nested level is recommended. Priorities are emoji prefixes after the checkbox; no prefix means unassigned. The extension recognizes leading red, orange or green circles followed by whitespace. Completion and priority are independent. Other non-task lines remain in the source; complex formatting and continuation text may not be fully visible in the task UI. Task blocks, including nested content, move together. Deletion removes the entire block.
 
 To paste existing Markdown, select or create a list, expand Markdown source, paste, and click Apply source changes. Unapplied raw edits are not saved; export them before closing.
+
+## Section colors, task notes and progress
+
+Headers cycle through six pastel colors in heading order. They are visual only, not stored as metadata. Each header shows completed/total tasks in its section and subsections. The animated ring counts every checkbox in the selected file equally, including subtasks and filtered-out tasks. Headings and notes are excluded. Reduced-motion preferences disable animation.
+
+Click the note icon beside a task; a highlighted icon indicates existing notes. Enter multiline meeting answers or references, then Save notes; clear and save to remove notes. Unsaved dialog text is transient; prefer the full tab for long notes. If the list changes while the dialog is open, copy your draft and reopen the task. Notes move with tasks and are removed when a task is deleted. Matched rows can edit notes when filtered.
+
+```markdown
+- [ ] 🔴 Correct focal width
+    > Note: Use 1/e² intensity width.
+    > Note:
+    > Note: Compare against measured data.
+    - [ ] Export the plot
+        > Note: Use the previous axes.
+```
+
+Notes are consecutive lines immediately below the task, each indented four spaces more than the task and beginning with `> Note:`. Ordinary indented content is not treated as a note. Notes are synchronized like other Markdown. Save before closing the popup.
 
 ## Priority and status filters
 

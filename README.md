@@ -1,6 +1,6 @@
 # Markdown Tasks
 
-**Version 2.3.0 · Private beta · Chrome desktop**
+**Version 2.4.0 · Private beta · Chrome desktop**
 
 Manage your to-do lists as ordinary Markdown files in your own private GitHub repository. The extension provides a visual editor; GitHub stores and versions your data. No dedicated backend, database, subscription or Node.js installation is required for users.
 
@@ -28,6 +28,9 @@ See [Installation and setup](docs/INSTALLATION.md) for detailed steps, updating 
 - Four priority states: ⚪ unassigned, 🔴 high, 🟠 medium, 🟢 low.
 - Combined priority and pending/completed filters with matching-task counts and parent context.
 - Import UTF-8 TXT files or pasted text into an editable Markdown preview; create, append, replace or download.
+- Pastel category headings and per-section completion counts.
+- Multiline task notes stored in Markdown.
+- Animated whole-list completion ring, including subtasks.
 - Raw Markdown editor and full-file export.
 - Local drafts, automatic synchronization while Chrome runs, manual sync and conflict detection.
 
@@ -38,6 +41,7 @@ See [Installation and setup](docs/INSTALLATION.md) for detailed steps, updating 
 
 ## Experiments
 - [ ] 🔴 Analyze measurements
+    > Note: Use the corrected calibration from the meeting.
 - [x] 🟢 Calibrate setup
 - [ ] 🟠 Prepare figures
     - [ ] Export plots
@@ -77,6 +81,6 @@ Read the [security policy](SECURITY.md) and [architecture](docs/ARCHITECTURE.md)
 
 ## Beta status and limitations
 
-The automated task, priority, filter and text-conversion tests pass. Live Chrome, authenticated GitHub and multiple-computer tests are still required. Use a disposable private list repository for initial testing. Only root-level .md files on the default branch are supported, including README.md. Markdown parsing is line-oriented, not full CommonMark. Plain-text conversion is heuristic and should be reviewed before applying. Automatic conflict merging, automatic extension updates, Chrome Web Store distribution, Safari and mobile support are not included.
+The automated task, priority, filter, text-conversion, note and progress tests pass. Live Chrome, authenticated GitHub and multiple-computer tests are still required. Use a disposable private list repository for initial testing. Only root-level .md files on the default branch are supported, including README.md. Markdown parsing is line-oriented, not full CommonMark. Plain-text conversion is heuristic and should be reviewed before applying. Automatic conflict merging, automatic extension updates, Chrome Web Store distribution, Safari and mobile support are not included.
 
 The source repository is private; only authorized GitHub collaborators can download it. Personal data repositories remain separate.
