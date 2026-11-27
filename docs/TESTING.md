@@ -15,6 +15,10 @@ Use a disposable test list in My-Todo-Lists before storing important data.
 - [ ] Confirm filtering alone does not change the source, GitHub commit history or task order; export still contains all tasks.
 - [ ] Check or reprioritize a matching task; verify it disappears when no longer matching. Clear filters to restore all tasks.
 - [ ] Verify structural editing is disabled during filtering and restored on Clear; previous collapse choices are retained.
+- [ ] Import a local UTF-8 TXT file and paste plain text; verify heading, checklist, priority and nested task conversion.
+- [ ] Edit preview and download .md without creating any GitHub changes.
+- [ ] Create a new list, append to an existing list, cancel replacement, then confirm replacement; verify original text file remains untouched.
+- [ ] Verify import retains preview on errors, refuses duplicate filenames and blocks imports while an unapplied raw source draft exists.
 - [ ] Reorder using arrows and drag handles.
 - [ ] Add nested tasks, move parent, collapse and expand.
 - [ ] Move a top-level task between headings.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0
+
+Added local TXT file and pasted-text conversion with editable Markdown preview, local .md download, and create/append/replace import modes. Conversion preserves recognized completion and priority markers and infers headings, subtasks and wrapped descriptions.
+
 ## 2.2.0
 
 Added combined priority and completion filters, match counts, contextual parent tasks and heading hierarchy. Filtered views preserve original task order and full Markdown source. Structural task editing is available after clearing filters.

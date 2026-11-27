@@ -5,6 +5,66 @@ function load(next,force=false){cache=next||{};const names=Object.keys(cache).so
 async function request(m){const r=await chrome.runtime.sendMessage(m);if(!r?.ok)throw Error(r?.error||'No response from extension');return r}
 async function run(m){if(busy)return;busy=true;try{const r=await request(m);load(r.cache);return r}catch(e){status(e.message)}finally{busy=false}}
 async function edit(next){if(!path||busy||next===text)return;if(sourceDirty){status('Apply or copy the raw Markdown draft first.');return}busy=true;const previous=text;try{const r=await request({type:'edit',path,previous,text:next});load(r.cache,true)}catch(e){$('source').value=next;sourceDirty=true;$('source').parentElement.open=true;status(e.message+' — attempted edit retained in source editor.')}finally{busy=false}}
+
+let importReady=false;
+const importMessage=s=>$('importStatus').textContent=s;
+function importButtons(){const ready=importReady&&!!$('importPreview').value.trim();$('applyImport').disabled=!ready;$('downloadImport').disabled=!ready}
+function invalidateImport(){importReady=false;importButtons();importMessage('Convert the input to update the preview.')}
+$('importText').oninput=invalidateImport;
+$('importPreview').oninput=importButtons;
+$('importFile').onchange=async()=>{
+  const f=$('importFile').files[0];if(!f)return;
+  if(f.size>1000000){importMessage('Choose a text file smaller than 1 MB.');return}
+  try{$('importText').value=await f.text();$('importName').value=f.name.replace(/\.[^.]+$/,'').replace(/[^\w -]/g,'_');invalidateImport();$('convertText').click()}
+  catch(e){importMessage('Could not read file: '+e.message)}
+};
+$('convertText').onclick=()=>{
+  if($('importText').value.length>1000000){importMessage('Use less than 1 million characters.');return}
+  const converted=textToMarkdown($('importText').value);
+  $('importPreview').value=converted;importReady=!!converted.trim();importButtons();
+  const count=parse(converted).tasks.length;
+  importMessage(importReady?count+' tasks detected. Review headings and indentation; you can edit the preview.':'Paste or open a nonempty text file.');
+};
+$('importMode').onchange=()=>{const isNew=$('importMode').value==='new';$('importName').hidden=!isNew;$('importNameLabel').hidden=!isNew};
+$('downloadImport').onclick=()=>{
+  if(!importReady)return;
+  const content=$('importPreview').value;if(!content.trim())return;
+  const name=($('importName').value.trim()||'Imported-list').replace(/\.md$/i,'').replace(/[^\w -]/g,'_')+'.md';
+  const url=URL.createObjectURL(new Blob([content],{type:'text/markdown;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('applyImport').onclick=async()=>{
+  if(busy||!importReady)return;
+  if(sourceDirty){importMessage('Apply or copy your existing Markdown source draft first.');return}
+  const incoming=$('importPreview').value;if(!incoming.trim())return;
+  if(incoming.length>1000000){importMessage('Preview is too large (1 million characters maximum).');return}
+  const mode=$('importMode').value,target=path;
+  let message;
+  if(mode==='new'){
+    const name=$('importName').value.trim().replace(/\.md$/i,'')+'.md';
+    if(!/^[\w -]+\.md$/i.test(name)){importMessage('Enter a filename using letters, numbers, spaces, underscores or hyphens.');return}
+    if(cache[name]){importMessage('That list exists. Choose a different filename or select it and append.');return}
+    message={type:'new',path:name,initialText:incoming};
+  }else{
+    if(!target||!cache[target]){importMessage('Select a destination list first.');return}
+    if(mode==='replace'&&!confirm('Replace all contents of '+target+'? Export a copy first if needed.'))return;
+    const eol=parse(text).eol,normalized=incoming.replace(/\r\n?|\n/g,eol);
+    const next=mode==='append'?(text?text.replace(/(?:\r?\n)*$/,'')+eol+eol:'')+normalized:normalized;
+    message={type:'edit',path:target,previous:text,text:next};
+  }
+  busy=true;$('applyImport').disabled=true;
+  try{
+    const r=await request(message);path=message.path;
+    $('priorityFilter').value='all';$('completionFilter').value='all';
+    load(r.cache,true);
+    importMessage('Imported into '+message.path+'. Saved locally; GitHub sync pending.');
+    // Keep preview for download, but prevent accidental duplicate import.
+    importReady=false;$('applyImport').disabled=true;$('downloadImport').disabled=true;
+    $('importPanel').open=false;
+  }catch(e){importMessage(e.message+' — preview retained.');importButtons()}
+  finally{busy=false}
+};
+
 $('priorityFilter').onchange=()=>draw();$('completionFilter').onchange=()=>draw();$('clearFilters').onclick=()=>{$('priorityFilter').value='all';$('completionFilter').value='all';draw()};
 $('source').oninput=()=>{sourceDirty=true;status('Raw Markdown draft — click Apply source changes')};$('apply').onclick=()=>{const next=$('source').value;sourceDirty=false;edit(next)};
 $('files').onchange=()=>{if(sourceDirty&&!confirm('Discard unapplied source changes?')){$('files').value=path;return}path=$('files').value;text=cache[path]?.text||'';sourceDirty=false;draw()};$('settings').onclick=()=>{$('config').hidden=!$('config').hidden};$('expand').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('index.html')});$('connect').onclick=async()=>{const r=await run({type:'connect',repo:$('repo').value.trim(),token:$('token').value.trim()});if(r){$('config').hidden=true;$('token').value=''}};$('refresh').onclick=()=>run({type:'sync'});$('new').onclick=async()=>{if(sourceDirty)return status('Apply source changes first');const n=prompt('List filename (without .md)');if(!n)return;const p=n.trim().replace(/\.md$/i,'')+'.md';const r=await run({type:'new',path:p});if(r){path=p;load(r.cache,true)}};$('add').onclick=()=>{if($('priorityFilter').value!=='all'||$('completionFilter').value!=='all')return;const v=$('task').value.trim();if(v&&path){const p=parse(text);edit(text+(text.endsWith(p.eol)||!text?'':p.eol)+'- [ ] '+v+p.eol);$('task').value=''}};$('task').onkeydown=e=>{if(e.key==='Enter')$('add').click()};$('discard').onclick=()=>{if(confirm('Discard local changes and reload GitHub version? Export first if needed.')){sourceDirty=false;run({type:'discard',path})}};$('download').onclick=()=>{if(!path)return;const u=URL.createObjectURL(new Blob([sourceDirty?$('source').value:text],{type:'text/markdown'}));const a=document.createElement('a');a.href=u;a.download=path;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.cache&&!busy)load(changes.cache.newValue)});(async()=>{const s=await chrome.storage.local.get(['cfg','cache']);$('repo').value=s.cfg?.repo||'';load(s.cache,true);if(s.cfg?.token)run({type:'sync'});else{$('config').hidden=false;status('Connect your private GitHub repository')}})();

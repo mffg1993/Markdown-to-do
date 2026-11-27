@@ -6,6 +6,10 @@ Chrome popup or full tab → app.js → model.js for text edits → worker.js th
 
 Each cache entry stores text, base, sha, dirty and optionally error. The base and SHA refer to the last fetched or committed version. Worker operations are serialized within the service worker. A poll checks root directory entries, retrieves changed files, and attempts to upload dirty files using the stored SHA. A changed SHA produces a conflict rather than an overwrite. The remote repository remains the authoritative shared store. Local edits remain local until a successful commit.
 
+## TXT conversion
+
+The textToMarkdown helper in model.js is a local, deterministic checklist converter. app.js reads local files through File.text(), displays editable preview, and submits a normal edit or a new-file message with initialText only after explicit Apply. Downloading the preview does not change storage. No new extension permissions or external conversion service are needed.
+
 ## Permissions and security
 
 Storage is needed for the local cache and credentials; alarms for periodic background synchronization. Host access is restricted to api.github.com. No third-party backend is used. The fine-grained token is stored in Chrome local storage, unencrypted by the extension. Scope it to My-Todo-Lists with Contents read/write. Use separate expiring tokens and never commit them. Do not use a broad classic token.

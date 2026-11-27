@@ -34,4 +34,62 @@ function filterTasks(parsed,priority='all',completion='all'){
   }
   return {active,matches,visibleTasks,visibleHeads};
 }
-if(typeof module!=='undefined')module.exports={parse,modify,move,filterTasks};
+// Plain-text checklist importer. Heuristics are intentionally previewable and editable.
+function textToMarkdown(input){
+  const lines=String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
+  const out=[], stack=[];
+  let fence=null, lastTask=-1, seenContent=false;
+  function heading(level,title){
+    if(out.length&&out.at(-1)!=='')out.push('');
+    out.push('#'.repeat(level)+' '+title.trim());out.push('');
+    stack.length=0;lastTask=-1;seenContent=true;
+  }
+  function task(indent,title,done){
+    // Indentation is relative to the previous task's actual input indentation.
+    while(stack.length&&stack.at(-1).indent>=indent)stack.pop();
+    const depth=stack.length;
+    const line='    '.repeat(depth)+'- ['+(done?'x':' ')+'] '+title.trim();
+    lastTask=out.length;out.push(line);stack.push({indent,depth});seenContent=true;
+  }
+  function explicit(s){
+    const m=s.match(/^(?:(?:[-+*•▪◦–—]|\d+[.)])\s+)?\[([ xX])\](?:\s+|$)(.*)$/u);
+    if(m)return {title:m[2],done:m[1].toLowerCase()==='x'};
+    const box=s.match(/^([☐☑☒✓✔])\s*(.*)$/u);
+    if(box)return {title:box[2],done:box[1]!=='☐'};
+    const bullet=s.match(/^(?:[-+*•▪◦–—]|\d+[.)])\s+(.*)$/u);
+    return bullet?{title:bullet[1],done:false}:null;
+  }
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i],s=raw.trim(),indent=(raw.match(/^\s*/)||[''])[0].replace(/\t/g,'    ').length;
+    const marker=s.match(/^(\x60{3,}|~{3,})(.*)$/);
+    if(fence){out.push(raw);if(marker&&marker[1][0]===fence[0]&&marker[1].length>=fence.length&&!marker[2].trim())fence=null;continue}
+    if(marker){fence=marker[1];out.push(raw);lastTask=-1;stack.length=0;seenContent=true;continue}
+    if(!s){if(out.length&&out.at(-1)!=='')out.push('');lastTask=-1;continue}
+    const mdHead=s.match(/^(#{1,6})\s+(.+)$/);
+    if(mdHead&&indent===0){heading(mdHead[1].length,mdHead[2]);continue}
+    const underline=lines[i+1]?.trim();
+    if(indent===0&&!explicit(s)&&underline&&/^(={3,}|-{3,})$/.test(underline)){
+      heading(underline[0]==='='?1:2,s);i++;continue;
+    }
+    // Numbered uppercase sections (2.1. FOCAL VOLUME) are headings, not tasks.
+    const numbered=s.match(/^(\d+(?:\.\d+)*)[.)]?\s+(.+)$/);
+    const upper=v=>/\p{Lu}/u.test(v)&&v===v.toUpperCase()&&v.length<=140;
+    if(indent===0&&numbered&&upper(numbered[2])){
+      heading(Math.min(6,numbered[1].split('.').length+1),s);continue;
+    }
+    const item=explicit(s);
+    if(item){task(indent,item.title,item.done);continue}
+    if(indent===0&&s.endsWith(':')&&s.length<=140){heading(2,s.slice(0,-1));continue}
+    if(indent===0&&upper(s)){heading(seenContent?2:1,s);continue}
+    if(indent===0&&/^(={3,}|-{3,}|\*{3,})$/.test(s)){if(out.at(-1)!=='')out.push('');out.push('---','');lastTask=-1;stack.length=0;continue}
+    // Wrapped descriptions below a task are joined, while explicitly marked
+    // indented bullets/checkboxes above become subtasks.
+    if(lastTask>=0&&stack.length&&indent>stack.at(-1).indent){
+      out[lastTask]+=' '+s;continue;
+    }
+    task(indent,s,false);
+  }
+  while(out.length&&!out.at(-1))out.pop();
+  return out.length?out.join('\n')+'\n':'';
+}
+if(typeof module!=='undefined')module.exports={parse,modify,move,filterTasks,textToMarkdown};

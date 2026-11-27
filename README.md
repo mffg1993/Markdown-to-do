@@ -1,4 +1,4 @@
-# Markdown Tasks — v2.2
+# Markdown Tasks — v2.3
 
 Chrome extension for managing Markdown-based to-do lists with automatic bidirectional GitHub synchronization, task editing, checkboxes, subtasks and drag-and-drop reordering across multiple devices.
 
@@ -32,6 +32,7 @@ Do not paste tokens into chat, source code, or Markdown. They are stored locally
 | Priority filter | Show all, high, medium, low or unassigned tasks |
 | Status filter | Show all, pending or completed tasks |
 | Clear | Reset both filters and restore the full view |
+| Import TXT / paste plain text | Convert text, preview Markdown, then create, append or replace |
 | Add | Append a task |
 | Pencil or double-click | Edit task text |
 | Up/down | Reorder sibling tasks |
@@ -53,6 +54,16 @@ Click the circle beside a task to cycle ⚪ unassigned, 🔴 high, 🟠 medium, 
 ## Filtering tasks
 
 Use the Priority and Status selectors above the task list. They can be combined (e.g. high priority + pending). Filters apply to the selected Markdown file, not the whole repository. The number of matching tasks is displayed, with nonmatching parent tasks shown for context and relevant heading ancestors retained. Empty categories are hidden. Filtering automatically expands relevant branches without changing saved collapse choices. Matching tasks can be checked, renamed or reprioritized. Clear filters to add tasks, reorder, collapse, add subtasks or delete; this avoids accidental structural changes while some tasks are hidden. Filters are temporary view settings and never modify Markdown or change task order. Raw source and export always contain the full list. Reopening the editor resets filters to All.
+
+## Importing TXT and plain-text lists
+
+1. Open **Import TXT / paste plain text** in the editor.
+2. Choose a local UTF-8 .txt file or paste text into the input box.
+3. Click **Convert to Markdown** (selecting a file also triggers conversion).
+4. Review and edit the Markdown preview. Use **Download .md** to export without importing, or select a destination: create a new list, append to the selected list, or replace the selected list (requires confirmation).
+5. Click **Apply import**. Applied text is saved locally, then synchronized by the existing GitHub worker. The original text file is untouched.
+
+Conversion is heuristic: existing Markdown headings, underlined headings, uppercase section titles, numbered uppercase section headings and short colon-ended headings become categories; bullets, numbered items, checkbox markers and plain lines become Markdown tasks. Checkbox completion and leading priority emojis are preserved. Explicitly marked indented items become subtasks; indented unmarked lines immediately following a task are treated as wrapped descriptions. Fenced code blocks are kept. Review ambiguous headings, wrapped text, indentation and prose before applying. Input and applied preview are limited to about 1 MB / 1 million characters. Local text is read as UTF-8. Conversion is designed for checklists, not arbitrary document formatting.
 
 ## Example
 
