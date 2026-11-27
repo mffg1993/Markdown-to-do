@@ -38,3 +38,12 @@ body{width:600px}small{font-size:11px;color:#777}.heading{display:flex;align-ite
 #noteStatus{font-size:12px;color:#52616a;overflow-wrap:anywhere}
 .note-actions{justify-content:flex-end;margin-bottom:0}
 #saveNote{background:#176b50;color:#fff}
+
+.deadline-card{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #d9dfe3;border-left:4px solid var(--deadline-accent,#83909b);background:var(--deadline-bg,#fff);border-radius:9px;padding:10px 12px;margin:10px 0}
+.deadline-card[data-tone=success]{--deadline-accent:#23946a;--deadline-bg:#eff8f3}
+.deadline-card[data-tone=warning]{--deadline-accent:#be903a;--deadline-bg:#fff8e9}
+.deadline-card[data-tone=urgent]{--deadline-accent:#d77a36;--deadline-bg:#fff2e8}
+.deadline-card[data-tone=danger]{--deadline-accent:#ce454b;--deadline-bg:#fff0f0}
+.deadline-copy{display:flex;flex-direction:column;gap:4px;min-width:0}.deadline-copy strong{font-size:19px;overflow-wrap:anywhere}.deadline-copy span{font-size:12px}.deadline-controls{flex:none;max-width:150px}.deadline-controls label{margin:0 0 3px;font-size:11px}.deadline-controls input{width:100%;padding:5px}.deadline-controls .row{margin:5px 0 0;gap:4px}.deadline-controls button{padding:4px 8px;font-size:12px}
+.quick-links,.archive-panel{border:1px solid #d9dfe3;border-radius:8px;padding:9px 11px;background:#fff;margin:12px 0}
+.quick-links summary,.archive-panel summary{cursor:pointer;font-weight:600}.quick-links p,.archive-panel span{font-size:12px;color:#52616a}.quick-link-row{display:flex;align-items:center;gap:8px;margin:7px 0}.quick-link-row a{flex:1;min-width:0;overflow-wrap:anywhere;color:#285fa1}.quick-link-row button{padding:3px 7px}.link-inputs{margin:8px 0 0;flex-wrap:wrap}.link-inputs input{min-width:120px}.archive-panel .row{margin:0}.archive-panel pre{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f7;border-radius:6px;padding:9px;font-size:12px}.archive-panel [hidden]{display:none}

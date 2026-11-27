@@ -2,7 +2,7 @@
 
 ## Supported version
 
-2.4.0 is the current private beta. It is not a security-audited production service. Use a disposable data repository for initial testing.
+2.5.0 is the current private beta. It is not a security-audited production service. Use a disposable data repository for initial testing.
 
 ## Credentials and data
 

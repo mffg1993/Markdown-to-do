@@ -67,6 +67,16 @@ Use an initialized disposable private repository and a separate scoped token. Do
 - [ ] Check ring at 0%, partial completion and 100%, then reopen a completed task.
 - [ ] Verify filters and collapsing do not change progress, notes are not counted, and reduced motion disables animation.
 
+### Checklist deadlines, links and archive
+
+- [ ] Set, edit and clear a due date; verify all countdown states and 100% completion.
+- [ ] Add named links with parentheses and query strings; open/remove; reject unsafe schemes.
+- [ ] Verify deadline and links sync to another device and do not count as tasks.
+- [ ] Archive a completed parent, a completed nested task under an open parent, and a completed task with notes; confirm unchecked descendants remain active.
+- [ ] Verify progress is unchanged, active filters exclude archived tasks and new tasks/imports appear before archive.
+- [ ] View archived Markdown, restore all, export and verify full content; verify raw Markdown editing preserves markers.
+- [ ] Test simultaneous remote edits and offline archiving with disposable data.
+
 ## Release gate
 
-Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.4.0, including notes and progress. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.
+Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.5.0, including deadlines, links and archive. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.

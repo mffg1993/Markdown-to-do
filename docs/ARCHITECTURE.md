@@ -26,6 +26,12 @@ Priority values 0–3 represent unassigned/high/medium/low; the persisted form i
 
 readTaskNotes identifies the consecutive explicit Note block immediately below a task. modify with kind notes replaces only that block. Task block operations move/delete its notes with it. Note editing uses the original file snapshot and the existing worker edit message. Stale edits are rejected. completionStats counts all parsed checkboxes; sectionStats counts a heading subtree. The ring is SVG/CSS, with reduced-motion support. Colors derive from heading order. Filtering does not alter totals or Markdown.
 
+## Checklist metadata and archive
+
+documentBounds detects reserved standalone metadata and archive comments outside fenced code. readListMeta/writeListMeta read and update the bounded due-date and link block, using visible Markdown. The UI renders only HTTP(S) links, opens them in a new tab with noopener/noreferrer, and computes local-calendar deadline states without scheduled notifications.
+
+The active parser stops at the archive marker; archived Markdown remains in the same file. archiveCompleted selects checked subtrees without pending descendants, promotes independently archived nested blocks to top level and records their heading/parent context and date. Whole-list progress includes archived checkboxes. appendActive inserts before the archive. restoreArchive removes the marker and reactivates the blocks under Restored tasks, not their original positions. All operations are single-file edits through the existing worker; no multi-file transaction is needed.
+
 ## TXT conversion
 
 textToMarkdown uses deterministic heuristics to convert UTF-8 plain text to a checklist. The browser reads local files with File.text(). Conversion and preview stay local until Apply; the worker receives a normal edit message or a new-list message with initialText. Downloading the preview does not mutate storage. Limits are approximately 1 MB input file and 1 million characters per applied preview.

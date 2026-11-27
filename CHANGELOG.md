@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0 — Private beta
+
+Added checklist-level deadline countdown, named quick links, and reversible same-file archiving of completed task blocks. Archived tasks remain part of overall progress. Updated documentation and regression tests. Live browser acceptance remains pending.
+
 ## 2.4.0 — Private beta
 
 Added pastel section headings and completion counts, editable multiline Markdown-backed task notes, and an animated whole-list completion ring with reduced-motion support. Updated tests and documentation. Live browser validation remains pending.

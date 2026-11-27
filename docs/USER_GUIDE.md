@@ -15,6 +15,10 @@ Select a root-level Markdown file in the dropdown. New list creates a new .md fi
 | Plus beside task | Add a subtask |
 | Triangle | Collapse a heading or nested task |
 | Cross | Delete a task and its nested content after confirmation |
+| Due date / Save | Set the optional deadline for the entire checklist |
+| Quick links | Add named HTTP/HTTPS project links; remove using × |
+| Archive completed | Move fully completed task blocks to the archive |
+| Restore all archived tasks | Return archived blocks to the active list under Restored tasks |
 | Note icon | Add, view, edit or clear task notes |
 | Priority circle | Cycle unassigned, high, medium, low, unassigned |
 | Priority / Status | Filter the selected file |
@@ -56,6 +60,16 @@ Click the note icon beside a task; a highlighted icon indicates existing notes. 
 ```
 
 Notes are consecutive lines immediately below the task, each indented four spaces more than the task and beginning with `> Note:`. Ordinary indented content is not treated as a note. Notes are synchronized like other Markdown. Save before closing the popup.
+
+## Checklist deadline, quick links and archive
+
+The optional date applies to the entire selected file. Choose a date and Save; Clear removes it. The countdown uses local calendar days and becomes more urgent at seven days, two days, on the deadline, and when overdue. If a dated checklist has no remaining tasks, it displays Mission accomplished. No notifications or individual task deadlines are configured.
+
+Quick links accepts a short label and an HTTP/HTTPS URL. Click a saved link to open it in a new tab, or × to remove it. Links and due dates are stored in a visible Markdown metadata block delimited by reserved HTML comments. Do not put credentials or secret links in it.
+
+Archive completed moves fully checked task blocks to a reserved archive section at the end of the same file. A checked parent with unfinished descendants remains active; completed child blocks may be archived separately with their parent and heading context. Notes and priorities travel with each block. The archive is read-only in the regular UI, but View archived tasks exposes its Markdown. Restore all returns the blocks as active tasks under Restored tasks; original positions are not reconstructed. Clear filters before archiving or restoring. Archived checkboxes count toward the whole-list progress ring, but not active category totals or filters. Newly added tasks and appended text go before the archive. The raw editor and export always include the archive and metadata.
+
+Reserved markers are `<!-- markdown-tasks:meta -->`, `<!-- /markdown-tasks:meta -->` and `<!-- markdown-tasks:archive -->`; leave them intact. Full-file replacement can remove these sections, so export first. Older extension versions may show archived tasks as active.
 
 ## Priority and status filters
 

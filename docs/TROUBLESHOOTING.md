@@ -12,6 +12,8 @@
 | Different computers disagree | Verify the same data repository, successful upload and retrieval; sync on both. |
 | Import looks wrong | Edit the Markdown preview before Apply; ambiguous text is heuristic. |
 | Duplicate filename | Pick a different name or select the existing file and append. |
+| Archived task missing from active list | Expand View archived tasks or Restore all; archive is included in raw source/export. |
+| Deadline/link metadata missing | Inspect the reserved metadata markers in Markdown source; verify the same file and sync. |
 | Note save blocked | Copy the draft, reopen the task after refreshing, then save against the current list. |
 | Progress differs from filtered count | The ring counts the whole selected file including subtasks. |
 | Raw draft blocks editing | Apply or export the raw draft first. |
