@@ -10,6 +10,11 @@ Use a disposable test list in My-Todo-Lists before storing important data.
 - [ ] Cycle each priority circle through all four states; verify Markdown emoji prefixes and removal.
 - [ ] Check, rename and move a prioritized task and verify its priority remains intact.
 - [ ] Paste a prioritized Markdown task and confirm its circle appears; sync and verify another device shows the same priority.
+- [ ] Filter high, medium, low and unassigned tasks separately; combine with Pending and Completed.
+- [ ] Check counts and ensure a matching nested task retains its parent and heading ancestors; empty headings are hidden.
+- [ ] Confirm filtering alone does not change the source, GitHub commit history or task order; export still contains all tasks.
+- [ ] Check or reprioritize a matching task; verify it disappears when no longer matching. Clear filters to restore all tasks.
+- [ ] Verify structural editing is disabled during filtering and restored on Clear; previous collapse choices are retained.
 - [ ] Reorder using arrows and drag handles.
 - [ ] Add nested tasks, move parent, collapse and expand.
 - [ ] Move a top-level task between headings.

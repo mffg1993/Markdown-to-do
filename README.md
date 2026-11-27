@@ -1,4 +1,4 @@
-# Markdown Tasks — v2.1
+# Markdown Tasks — v2.2
 
 Chrome extension for managing Markdown-based to-do lists with automatic bidirectional GitHub synchronization, task editing, checkboxes, subtasks and drag-and-drop reordering across multiple devices.
 
@@ -29,6 +29,9 @@ Do not paste tokens into chat, source code, or Markdown. They are stored locally
 | New list | Create a Markdown file |
 | Checkbox | Mark complete/incomplete |
 | Priority circle | Cycle unassigned → high → medium → low → unassigned |
+| Priority filter | Show all, high, medium, low or unassigned tasks |
+| Status filter | Show all, pending or completed tasks |
+| Clear | Reset both filters and restore the full view |
 | Add | Append a task |
 | Pencil or double-click | Edit task text |
 | Up/down | Reorder sibling tasks |
@@ -46,6 +49,10 @@ Do not paste tokens into chat, source code, or Markdown. They are stored locally
 ## Task priorities
 
 Click the circle beside a task to cycle ⚪ unassigned, 🔴 high, 🟠 medium, 🟢 low, then back to unassigned. The priority is independent of completion and does not reorder tasks. It is stored as an emoji prefix immediately after the Markdown checkbox (no prefix for unassigned), e.g. `- [ ] 🔴 Important task`. Existing plain tasks require no migration. A leading red, orange or green circle followed by whitespace is interpreted as a priority marker. Raw Markdown and direct GitHub edits can set the same marker. Older extension versions show the marker as part of the task title.
+
+## Filtering tasks
+
+Use the Priority and Status selectors above the task list. They can be combined (e.g. high priority + pending). Filters apply to the selected Markdown file, not the whole repository. The number of matching tasks is displayed, with nonmatching parent tasks shown for context and relevant heading ancestors retained. Empty categories are hidden. Filtering automatically expands relevant branches without changing saved collapse choices. Matching tasks can be checked, renamed or reprioritized. Clear filters to add tasks, reorder, collapse, add subtasks or delete; this avoids accidental structural changes while some tasks are hidden. Filters are temporary view settings and never modify Markdown or change task order. Raw source and export always contain the full list. Reopening the editor resets filters to All.
 
 ## Example
 
