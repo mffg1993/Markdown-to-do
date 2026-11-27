@@ -1,0 +1,31 @@
+# Troubleshooting and recovery
+
+| Problem | What to try |
+| --- | --- |
+| Extension cannot load | Extract ZIP first; select the folder that directly contains manifest.json; inspect errors at chrome://extensions. |
+| 401 Unauthorized | Check token expiration, regenerate a scoped token and reconnect. |
+| 403 Forbidden | Check Contents read/write, selected repository, organization approval and API rate limits. |
+| 404 Not Found | Confirm owner/repo, private access and that the default branch has an initial commit. |
+| No tasks | Select a root-level .md file; use Markdown checkbox syntax outside fenced code. |
+| Missing tasks | Clear both filters and expand headings; inspect full Markdown source. |
+| Pending changes | Verify network, token and Chrome running; click Sync now and inspect status. |
+| Different computers disagree | Verify the same data repository, successful upload and retrieval; sync on both. |
+| Import looks wrong | Edit the Markdown preview before Apply; ambiguous text is heuristic. |
+| Duplicate filename | Pick a different name or select the existing file and append. |
+| Raw draft blocks editing | Apply or export the raw draft first. |
+| Extension update loses settings | Reload the original unpacked directory or reconnect; remote data remains in GitHub. |
+
+## Recover a conflict safely
+
+1. Export the complete local draft to a separate local file.
+2. Check the remote file and its GitHub history.
+3. If the remote file exists, choose Reload remote only after the export is safe.
+4. Merge the desired local and remote content manually in Markdown source.
+5. Apply source changes, click Sync now, and verify GitHub.
+6. If the remote file was deleted, keep the exported draft and import it as a new file or recreate the file directly on GitHub.
+
+Do not remove the extension, change repositories, discard drafts or clear Chrome data before exporting unsynchronized work. GitHub cannot recover text that was never uploaded.
+
+## Reporting a bug
+
+Include extension version, Chrome version, operating system, steps to reproduce, expected/actual behavior and a sanitized example Markdown document. Include a redacted error from chrome://extensions → service worker inspection if useful. Never attach tokens, full private lists, authorization headers or unsanitized browser storage.

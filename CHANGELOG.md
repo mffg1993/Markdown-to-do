@@ -1,6 +1,8 @@
 # Changelog
 
-## 2.3.0
+## 2.3.0 — Private beta
+
+Release preparation: consolidated user, installation, architecture, testing, troubleshooting, contribution, security and deployment documentation; added a runtime-only packaging script. Automated model tests pass; live Chrome and cross-device acceptance are pending.
 
 Added local TXT file and pasted-text conversion with editable Markdown preview, local .md download, and create/append/replace import modes. Conversion preserves recognized completion and priority markers and infers headings, subtasks and wrapped descriptions.
 

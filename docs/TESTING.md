@@ -1,36 +1,63 @@
-# Manual acceptance tests
+# Testing and beta acceptance
 
-Use a disposable test list in My-Todo-Lists before storing important data.
+## Automated tests
 
-- [ ] Load unpacked extension; no manifest errors.
-- [ ] Connect using a scoped token; root-level files appear.
-- [ ] Create Test.md; sync and verify GitHub commit.
-- [ ] Add three tasks; toggle completion and verify literal Markdown changes.
-- [ ] Rename a task containing Unicode; sync and verify text.
-- [ ] Cycle each priority circle through all four states; verify Markdown emoji prefixes and removal.
-- [ ] Check, rename and move a prioritized task and verify its priority remains intact.
-- [ ] Paste a prioritized Markdown task and confirm its circle appears; sync and verify another device shows the same priority.
-- [ ] Filter high, medium, low and unassigned tasks separately; combine with Pending and Completed.
-- [ ] Check counts and ensure a matching nested task retains its parent and heading ancestors; empty headings are hidden.
-- [ ] Confirm filtering alone does not change the source, GitHub commit history or task order; export still contains all tasks.
-- [ ] Check or reprioritize a matching task; verify it disappears when no longer matching. Clear filters to restore all tasks.
-- [ ] Verify structural editing is disabled during filtering and restored on Clear; previous collapse choices are retained.
-- [ ] Import a local UTF-8 TXT file and paste plain text; verify heading, checklist, priority and nested task conversion.
-- [ ] Edit preview and download .md without creating any GitHub changes.
-- [ ] Create a new list, append to an existing list, cancel replacement, then confirm replacement; verify original text file remains untouched.
-- [ ] Verify import retains preview on errors, refuses duplicate filenames and blocks imports while an unapplied raw source draft exists.
-- [ ] Reorder using arrows and drag handles.
-- [ ] Add nested tasks, move parent, collapse and expand.
-- [ ] Move a top-level task between headings.
-- [ ] Edit raw Markdown, Apply, export and verify non-task prose survives.
-- [ ] Close popup, leave Chrome running and verify background upload.
-- [ ] On another computer connect the same repository; verify changes arrive.
-- [ ] Edit directly on GitHub; verify Chrome retrieves changes.
-- [ ] Disconnect network, apply a change, reconnect and verify upload.
-- [ ] Make competing local and GitHub edits; verify conflict is reported and draft retained.
-- [ ] Export conflicting draft, manually merge and verify both changes.
-- [ ] Revoke test token; verify authentication error rather than data loss.
+From the source directory with Node.js installed:
 
-Development checks with Node.js (optional): node --check model.js, node --check app.js, node --check worker.js; node tests/model.test.js.
+```sh
+node --check model.js
+node --check app.js
+node --check worker.js
+node tests/model.test.js
+```
 
-Live browser integration tests have not yet been performed.
+The model tests cover task parsing, completion, editing, nested block movement/deletion, fenced code, priority changes and preservation, combined filters and parent/heading context, and TXT conversion. They do not simulate Chrome APIs, DOM interactions or authenticated GitHub requests.
+
+## Manual acceptance checklist
+
+Use an initialized disposable private repository and a separate scoped token. Do not test destructive operations against real personal lists.
+
+### Install and core editing
+
+- [ ] Load unpacked on Chrome; no manifest or service worker errors.
+- [ ] Connect with scoped token; select existing Markdown and create Test.md.
+- [ ] Add, complete, uncheck and rename tasks, including Unicode.
+- [ ] Reorder with arrows and drag; move a top-level task to a heading.
+- [ ] Create, collapse and move nested tasks; delete a disposable task block.
+- [ ] Edit raw Markdown, Apply, export, and check non-task prose.
+- [ ] Open full tab and popup separately.
+
+### Priorities and filters
+
+- [ ] Cycle all four priorities and verify emoji storage.
+- [ ] Check, rename and move a priority task; verify priority survives.
+- [ ] Filter all four priorities separately, combine with pending/completed, and clear.
+- [ ] Verify match counts, parent context, heading visibility and empty state.
+- [ ] Verify filtering alone does not alter source, order or GitHub commits.
+- [ ] Verify completion/priority changes update matches; structural edits return after Clear.
+- [ ] Export filtered view and confirm full file contents.
+
+### Import
+
+- [ ] Paste plain text and open local UTF-8 TXT; review headings, tasks and nesting.
+- [ ] Verify existing checkboxes, priority emojis, wrapped descriptions and numbered headings.
+- [ ] Edit preview; download without modifying storage or GitHub.
+- [ ] Create, append, cancel replacement and confirm replacement on a disposable file.
+- [ ] Confirm duplicate filename checks and preservation of preview on errors.
+- [ ] Verify original local TXT remains unchanged.
+
+### Synchronization and safety
+
+- [ ] Sync now and verify GitHub commits and exact Markdown.
+- [ ] Close popup while Chrome runs; verify alarm-triggered upload.
+- [ ] Connect a second computer using the same test data repo; check retrieval.
+- [ ] Edit directly on GitHub; verify Chrome refresh.
+- [ ] Disconnect network; apply changes; reconnect and verify retry.
+- [ ] Create competing local and remote changes; verify conflict and retained draft.
+- [ ] Export conflict, reload, manually merge and verify both changes.
+- [ ] Revoke test token; verify error handling and preserved drafts.
+- [ ] Export drafts, update using same directory, reload and verify settings.
+
+## Release gate
+
+Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.3.0. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.

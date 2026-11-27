@@ -1,28 +1,43 @@
-# Architecture and troubleshooting
+# Architecture
 
-## Data flow
+## Components and data flow
 
-Chrome popup or full tab → app.js → model.js for text edits → worker.js through runtime messages → chrome.storage.local cache → GitHub Contents API.
+```text
+Popup / full browser tab (index.html, style.css)
+     |
+     app.js — user interaction, draft preview, filtering, runtime messages
+     |
+     model.js — parsing and pure Markdown transformations
+     |
+     worker.js — serialized messages and alarm-triggered synchronization
+     |
+     chrome.storage.local <-> GitHub REST Contents API
+```
 
-Each cache entry stores text, base, sha, dirty and optionally error. The base and SHA refer to the last fetched or committed version. Worker operations are serialized within the service worker. A poll checks root directory entries, retrieves changed files, and attempts to upload dirty files using the stored SHA. A changed SHA produces a conflict rather than an overwrite. The remote repository remains the authoritative shared store. Local edits remain local until a successful commit.
+manifest.json defines Chrome Manifest V3 entry points, storage/alarms permissions and GitHub API host access. There is no external application server. The extension repository contains code only; each user's data repository holds their Markdown.
+
+## Markdown model
+
+parse returns lines, original newline convention, tasks and heading records. Tasks carry line index, indentation, completion, title, priority, block end, parent and section. modify performs check/edit/priority/delete. move relocates task blocks without discarding nested content. The parser is line-oriented, recognizes ordinary list checkboxes and ATX headings, and skips fenced code. It does not implement full CommonMark.
+
+Priority values 0–3 represent unassigned/high/medium/low; the persisted form is an optional emoji prefix after the checkbox. filterTasks returns match, visible-task and visible-heading sets without changing source. The UI displays nonmatching ancestors as context and disables structural operations while filtered.
 
 ## TXT conversion
 
-The textToMarkdown helper in model.js is a local, deterministic checklist converter. app.js reads local files through File.text(), displays editable preview, and submits a normal edit or a new-file message with initialText only after explicit Apply. Downloading the preview does not change storage. No new extension permissions or external conversion service are needed.
+textToMarkdown uses deterministic heuristics to convert UTF-8 plain text to a checklist. The browser reads local files with File.text(). Conversion and preview stay local until Apply; the worker receives a normal edit message or a new-list message with initialText. Downloading the preview does not mutate storage. Limits are approximately 1 MB input file and 1 million characters per applied preview.
 
-## Permissions and security
+## Local state and messages
 
-Storage is needed for the local cache and credentials; alarms for periodic background synchronization. Host access is restricted to api.github.com. No third-party backend is used. The fine-grained token is stored in Chrome local storage, unencrypted by the extension. Scope it to My-Todo-Lists with Contents read/write. Use separate expiring tokens and never commit them. Do not use a broad classic token.
+chrome.storage.local stores cfg (repository and token) and cache. Each cache record contains text, base, sha, dirty, optionally error. The base and SHA represent the last known remote file, not a guaranteed latest version. Worker messages: connect, edit, new, discard and sync. Edit requires matching previous local text, protecting against stale editor writes. Worker operations are serialized within the worker. Chrome storage changes refresh the editor. An unapplied source or import preview is transient.
 
-## Troubleshooting
+## Synchronization
 
-- 401: verify token expiration or replace the token.
-- 403: check repository Contents permissions and API rate limits.
-- 404: confirm repository name, initialization, selected token repository and private access.
-- Conflict: export the draft first. Reload remote if it exists, merge the exported changes into the current source and apply. If remote was deleted, preserve the exported draft and recreate via GitHub or a different filename.
-- Pending: check network, token, Chrome running and Sync now; inspect the extension service worker console in chrome://extensions if necessary.
-- Tasks missing: use ordinary Markdown checkboxes outside fenced code blocks; only root-level .md files are listed.
-- Extension won't load: select the directory containing manifest.json, not its parent.
-- Changes not visible on another computer: check both installations use the same repository and successful sync; try Sync now.
+A new edit schedules an upload alarm (~30 seconds); polling runs roughly every minute. The worker lists root entries, fetches new or changed Markdown and retries dirty copies. It encodes UTF-8 content for the Contents API. Existing-file updates include the cached blob SHA. If remote SHA differs and the remote content does not already equal the local draft, the worker retains the draft and reports a conflict. Remote deletion of a dirty existing file is also a conflict. Successful updates become GitHub commits. There is no automatic three-way merge, distributed lock or guarantee of immediate background scheduling. File listing and fetch use the repository's default branch.
 
-To change repositories, resolve dirty drafts first. Do not assume multiple open editor windows or devices will automatically merge changes.
+## Security boundaries
+
+Only api.github.com is requested as a host permission. Tokens and cached task data remain in Chrome local storage, unencrypted by the extension. Token permissions should be restricted to the data repository (Contents read/write). GitHub processes requests and retains committed history under its own policies. No credentials are required by unit tests or packaging. See SECURITY.md.
+
+## Supported scope
+
+Chrome desktop, root-level .md files, one selected repository per installation. Use small text files and one editor window per Chrome profile where possible. API rate limits, browser storage quotas, sleeping devices and concurrent changes can affect synchronization. Multi-device behavior requires live acceptance testing. Safari and PWA support are future work.

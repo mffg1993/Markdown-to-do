@@ -1,107 +1,82 @@
-# Markdown Tasks — v2.3
+# Markdown Tasks
 
-Chrome extension for managing Markdown-based to-do lists with automatic bidirectional GitHub synchronization, task editing, checkboxes, subtasks and drag-and-drop reordering across multiple devices.
+**Version 2.3.0 · Private beta · Chrome desktop**
 
-## Repositories
+Manage your to-do lists as ordinary Markdown files in your own private GitHub repository. The extension provides a visual editor; GitHub stores and versions your data. No dedicated backend, database, subscription or Node.js installation is required for users.
 
-- [Markdown-to-do](https://github.com/mffg1993/Markdown-to-do): this extension's source code.
-- [My-Todo-Lists](https://github.com/mffg1993/My-Todo-Lists): private data repository; each root-level Markdown file is a list.
+## Download and install
 
-No external server, database, Node.js runtime or subscription is required.
+Open [Releases](https://github.com/mffg1993/Markdown-to-do/releases) for tagged builds when available, or use [Code → Download ZIP](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) for the current source. The source archive is directly installable.
 
-## Install
+1. Extract the ZIP into a permanent directory.
+2. Open `chrome://extensions` in Chrome.
+3. Enable Developer mode and click **Load unpacked**.
+4. Choose the extracted folder containing `manifest.json`.
+5. Pin Markdown Tasks using Chrome's extensions menu. Click **Open tab** for the full editor.
+6. Create a separate private GitHub repository for your lists and initialize it with a README. The repository owner should be your own GitHub account.
+7. Generate a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) restricted to the data repository, with **Contents: Read and write**, an expiration and Metadata read access.
+8. In extension Settings enter `your-username/your-list-repository` and the token; click **Save connection**.
 
-1. Make sure My-Todo-Lists has an initial commit (e.g. a README).
-2. Create a [fine-grained GitHub personal access token](https://github.com/settings/personal-access-tokens/new) with an expiration, resource owner mffg1993, access to **only My-Todo-Lists**, and repository permission **Contents: Read and write**.
-3. In this repository select Code → Download ZIP. Extract it into a permanent folder.
-4. Open chrome://extensions, enable Developer mode, select Load unpacked and choose the folder containing manifest.json.
-5. Open the extension, enter **mffg1993/My-Todo-Lists** and the token in Settings, then Save connection.
-6. Select a file or click New list. Pin the extension from the Chrome toolbar if desired.
-7. Repeat on each computer; separate expiring tokens are recommended.
+For the original installation, the data repository is `mffg1993/My-Todo-Lists`. Other testers must use their own private repositories and tokens unless intentionally sharing a list repository.
 
-Do not paste tokens into chat, source code, or Markdown. They are stored locally, not encrypted by the extension. Revoke lost or compromised device tokens.
+See [Installation and setup](docs/INSTALLATION.md) for detailed steps, updating and uninstalling.
 
-## Usage
+## Features
 
-| Control | Action |
-|---|---|
-| File selector | Open any root-level .md file |
-| New list | Create a Markdown file |
-| Checkbox | Mark complete/incomplete |
-| Priority circle | Cycle unassigned → high → medium → low → unassigned |
-| Priority filter | Show all, high, medium, low or unassigned tasks |
-| Status filter | Show all, pending or completed tasks |
-| Clear | Reset both filters and restore the full view |
-| Import TXT / paste plain text | Convert text, preview Markdown, then create, append or replace |
-| Add | Append a task |
-| Pencil or double-click | Edit task text |
-| Up/down | Reorder sibling tasks |
-| Grip | Drag compatible tasks to reorder |
-| Drop top-level task onto heading | Move task to category |
-| Plus beside task | Add subtask |
-| Triangle | Collapse categories or subtasks |
-| Cross | Delete a task and its nested content |
-| Markdown source / Apply | Edit full Markdown and apply changes |
-| Export .md | Download local text or unapplied source draft |
-| Sync now | Immediately retrieve and upload changes |
-| Reload remote | Discard dirty local draft and reload |
-| Open tab | Use a larger editor |
+- Multiple root-level Markdown lists; popup and full browser-tab editor.
+- Interactive checkboxes, direct editing, task deletion, nested tasks, collapsible headings and drag-and-drop / arrow reordering.
+- Four priority states: ⚪ unassigned, 🔴 high, 🟠 medium, 🟢 low.
+- Combined priority and pending/completed filters with matching-task counts and parent context.
+- Import UTF-8 TXT files or pasted text into an editable Markdown preview; create, append, replace or download.
+- Raw Markdown editor and full-file export.
+- Local drafts, automatic synchronization while Chrome runs, manual sync and conflict detection.
 
-## Task priorities
-
-Click the circle beside a task to cycle ⚪ unassigned, 🔴 high, 🟠 medium, 🟢 low, then back to unassigned. The priority is independent of completion and does not reorder tasks. It is stored as an emoji prefix immediately after the Markdown checkbox (no prefix for unassigned), e.g. `- [ ] 🔴 Important task`. Existing plain tasks require no migration. A leading red, orange or green circle followed by whitespace is interpreted as a priority marker. Raw Markdown and direct GitHub edits can set the same marker. Older extension versions show the marker as part of the task title.
-
-## Filtering tasks
-
-Use the Priority and Status selectors above the task list. They can be combined (e.g. high priority + pending). Filters apply to the selected Markdown file, not the whole repository. The number of matching tasks is displayed, with nonmatching parent tasks shown for context and relevant heading ancestors retained. Empty categories are hidden. Filtering automatically expands relevant branches without changing saved collapse choices. Matching tasks can be checked, renamed or reprioritized. Clear filters to add tasks, reorder, collapse, add subtasks or delete; this avoids accidental structural changes while some tasks are hidden. Filters are temporary view settings and never modify Markdown or change task order. Raw source and export always contain the full list. Reopening the editor resets filters to All.
-
-## Importing TXT and plain-text lists
-
-1. Open **Import TXT / paste plain text** in the editor.
-2. Choose a local UTF-8 .txt file or paste text into the input box.
-3. Click **Convert to Markdown** (selecting a file also triggers conversion).
-4. Review and edit the Markdown preview. Use **Download .md** to export without importing, or select a destination: create a new list, append to the selected list, or replace the selected list (requires confirmation).
-5. Click **Apply import**. Applied text is saved locally, then synchronized by the existing GitHub worker. The original text file is untouched.
-
-Conversion is heuristic: existing Markdown headings, underlined headings, uppercase section titles, numbered uppercase section headings and short colon-ended headings become categories; bullets, numbered items, checkbox markers and plain lines become Markdown tasks. Checkbox completion and leading priority emojis are preserved. Explicitly marked indented items become subtasks; indented unmarked lines immediately following a task are treated as wrapped descriptions. Fenced code blocks are kept. Review ambiguous headings, wrapped text, indentation and prose before applying. Input and applied preview are limited to about 1 MB / 1 million characters. Local text is read as UTF-8. Conversion is designed for checklists, not arbitrary document formatting.
-
-## Example
+## Example list
 
 ```markdown
 # Research
 
 ## Experiments
-- [ ] 🔴 Analyze data
+- [ ] 🔴 Analyze measurements
 - [x] 🟢 Calibrate setup
 - [ ] 🟠 Prepare figures
     - [ ] Export plots
     - [ ] Check labels
 
-## Administration
-- [ ] Send update
+## Manuscripts
+- [ ] Revise introduction
 ```
 
-## How synchronization works
+## Everyday use
 
-Applied edits are stored locally immediately. The service worker schedules upload roughly 30 seconds after editing and polls roughly every minute while Chrome runs; actual timing depends on Chrome alarms. Opening the extension also synchronizes. Offline drafts retry on future polls.
+Select a file or create a new list. Click its checkbox to change completion, click the priority circle to cycle priorities, or use the pencil to rename a task. Use the arrows or drag handle to reorder. Filter by priority and status to focus on the current work; clear filters before structural edits. To paste an existing Markdown list, open **Markdown source** and click **Apply source changes**. For plain text, use **Import TXT / paste plain text** and review the converted preview.
 
-GitHub content SHAs detect concurrent changes. If a conflict occurs, export your local draft, reload the remote file, manually merge the two versions in Markdown source, apply and synchronize. There is no automatic merge. GitHub keeps commit history.
+See the [complete user guide](docs/USER_GUIDE.md) for controls and examples.
 
-## Source and developer documentation
+## Synchronization and privacy
 
-- manifest.json: Chrome Manifest V3, permissions, entry points.
-- index.html and style.css: popup and full-tab editor.
-- model.js: line-oriented task parser, completion, edits, deletion and block movement.
-- app.js: interface, local draft handling, worker messages.
-- worker.js: GitHub Contents API, UTF-8 encoding, local cache, serialized operations, alarms, conflict detection.
-- [Architecture and troubleshooting](docs/ARCHITECTURE.md)
-- [Manual acceptance tests](docs/TESTING.md)
-- [Changelog](CHANGELOG.md)
+Applied edits are saved locally; the worker schedules upload around 30 seconds after editing and polls about every minute while Chrome is running. Opening the editor or clicking Sync now also synchronizes. Actual timing depends on network access and Chrome alarms. If a remote version changes while you have a local draft, the extension reports a conflict instead of silently overwriting it. Export the draft, then merge manually.
 
-## Updating
+Tokens are stored in Chrome local storage and are not encrypted by the extension. Scope tokens to the list repository only, use separate expiring tokens on each computer, and never share or commit them. No token is needed to build the extension.
 
-Export pending drafts before updating. Replace the files in the original unpacked extension directory and click Reload in chrome://extensions. Keeping the same directory helps retain the extension ID and its local settings. Install or update on each computer individually.
+Read the [security policy](SECURITY.md) and [architecture](docs/ARCHITECTURE.md).
 
-## Known limitations
+## Project documentation
 
-Only root-level Markdown files on the default branch are supported (including README.md). Markdown parsing is line-oriented, not full CommonMark. Drag moves compatible indentation levels; parent task blocks move with nested content. Source drafts are not persisted until Apply. Use one editor window per profile where possible. Chrome must be running for synchronization. GitHub API limits apply. Live Chrome and authenticated end-to-end sync still require testing.
+| Document | Purpose |
+| --- | --- |
+| [Installation](docs/INSTALLATION.md) | Setup, permissions, updating, removal |
+| [User guide](docs/USER_GUIDE.md) | Tasks, Markdown, priority, filtering, import |
+| [Architecture](docs/ARCHITECTURE.md) | Components, data model, sync and conflicts |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common issues and draft recovery |
+| [Testing](docs/TESTING.md) | Automated checks and manual beta acceptance |
+| [Deployment](docs/DEPLOYMENT.md) | Packaging, private GitHub releases, rollback |
+| [Contributing](CONTRIBUTING.md) | Development and reporting issues |
+| [Security](SECURITY.md) | Data access and responsible reporting |
+| [Changelog](CHANGELOG.md) | Version history |
+
+## Beta status and limitations
+
+The automated task, priority, filter and text-conversion tests pass. Live Chrome, authenticated GitHub and multiple-computer tests are still required. Use a disposable private list repository for initial testing. Only root-level .md files on the default branch are supported, including README.md. Markdown parsing is line-oriented, not full CommonMark. Plain-text conversion is heuristic and should be reviewed before applying. Automatic conflict merging, automatic extension updates, Chrome Web Store distribution, Safari and mobile support are not included.
+
+The source repository is private; only authorized GitHub collaborators can download it. Personal data repositories remain separate.
