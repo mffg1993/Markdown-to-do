@@ -1,2 +1,84 @@
-# Markdown-to-do
-Chrome extension for managing Markdown-based to-do lists with automatic bidirectional GitHub synchronization, task editing, checkboxes, subtasks, and drag-and-drop reordering across multiple devices
+# Markdown Tasks — v2.0
+
+Chrome extension for managing Markdown-based to-do lists with automatic bidirectional GitHub synchronization, task editing, checkboxes, subtasks and drag-and-drop reordering across multiple devices.
+
+## Repositories
+
+- [Markdown-to-do](https://github.com/mffg1993/Markdown-to-do): this extension's source code.
+- [My-Todo-Lists](https://github.com/mffg1993/My-Todo-Lists): private data repository; each root-level Markdown file is a list.
+
+No external server, database, Node.js runtime or subscription is required.
+
+## Install
+
+1. Make sure My-Todo-Lists has an initial commit (e.g. a README).
+2. Create a [fine-grained GitHub personal access token](https://github.com/settings/personal-access-tokens/new) with an expiration, resource owner mffg1993, access to **only My-Todo-Lists**, and repository permission **Contents: Read and write**.
+3. In this repository select Code → Download ZIP. Extract it into a permanent folder.
+4. Open chrome://extensions, enable Developer mode, select Load unpacked and choose the folder containing manifest.json.
+5. Open the extension, enter **mffg1993/My-Todo-Lists** and the token in Settings, then Save connection.
+6. Select a file or click New list. Pin the extension from the Chrome toolbar if desired.
+7. Repeat on each computer; separate expiring tokens are recommended.
+
+Do not paste tokens into chat, source code, or Markdown. They are stored locally, not encrypted by the extension. Revoke lost or compromised device tokens.
+
+## Usage
+
+| Control | Action |
+|---|---|
+| File selector | Open any root-level .md file |
+| New list | Create a Markdown file |
+| Checkbox | Mark complete/incomplete |
+| Add | Append a task |
+| Pencil or double-click | Edit task text |
+| Up/down | Reorder sibling tasks |
+| Grip | Drag compatible tasks to reorder |
+| Drop top-level task onto heading | Move task to category |
+| Plus beside task | Add subtask |
+| Triangle | Collapse categories or subtasks |
+| Cross | Delete a task and its nested content |
+| Markdown source / Apply | Edit full Markdown and apply changes |
+| Export .md | Download local text or unapplied source draft |
+| Sync now | Immediately retrieve and upload changes |
+| Reload remote | Discard dirty local draft and reload |
+| Open tab | Use a larger editor |
+
+## Example
+
+```markdown
+# Research
+
+## Experiments
+- [ ] Analyze data
+- [x] Calibrate setup
+- [ ] Prepare figures
+    - [ ] Export plots
+    - [ ] Check labels
+
+## Administration
+- [ ] Send update
+```
+
+## How synchronization works
+
+Applied edits are stored locally immediately. The service worker schedules upload roughly 30 seconds after editing and polls roughly every minute while Chrome runs; actual timing depends on Chrome alarms. Opening the extension also synchronizes. Offline drafts retry on future polls.
+
+GitHub content SHAs detect concurrent changes. If a conflict occurs, export your local draft, reload the remote file, manually merge the two versions in Markdown source, apply and synchronize. There is no automatic merge. GitHub keeps commit history.
+
+## Source and developer documentation
+
+- manifest.json: Chrome Manifest V3, permissions, entry points.
+- index.html and style.css: popup and full-tab editor.
+- model.js: line-oriented task parser, completion, edits, deletion and block movement.
+- app.js: interface, local draft handling, worker messages.
+- worker.js: GitHub Contents API, UTF-8 encoding, local cache, serialized operations, alarms, conflict detection.
+- [Architecture and troubleshooting](docs/ARCHITECTURE.md)
+- [Manual acceptance tests](docs/TESTING.md)
+- [Changelog](CHANGELOG.md)
+
+## Updating
+
+Export pending drafts before updating. Replace the files in the original unpacked extension directory and click Reload in chrome://extensions. Keeping the same directory helps retain the extension ID and its local settings. Install or update on each computer individually.
+
+## Known limitations
+
+Only root-level Markdown files on the default branch are supported (including README.md). Markdown parsing is line-oriented, not full CommonMark. Drag moves compatible indentation levels; parent task blocks move with nested content. Source drafts are not persisted until Apply. Use one editor window per profile where possible. Chrome must be running for synchronization. GitHub API limits apply. Live Chrome and authenticated end-to-end sync still require testing.

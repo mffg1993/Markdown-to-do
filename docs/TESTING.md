@@ -1,0 +1,24 @@
+# Manual acceptance tests
+
+Use a disposable test list in My-Todo-Lists before storing important data.
+
+- [ ] Load unpacked extension; no manifest errors.
+- [ ] Connect using a scoped token; root-level files appear.
+- [ ] Create Test.md; sync and verify GitHub commit.
+- [ ] Add three tasks; toggle completion and verify literal Markdown changes.
+- [ ] Rename a task containing Unicode; sync and verify text.
+- [ ] Reorder using arrows and drag handles.
+- [ ] Add nested tasks, move parent, collapse and expand.
+- [ ] Move a top-level task between headings.
+- [ ] Edit raw Markdown, Apply, export and verify non-task prose survives.
+- [ ] Close popup, leave Chrome running and verify background upload.
+- [ ] On another computer connect the same repository; verify changes arrive.
+- [ ] Edit directly on GitHub; verify Chrome retrieves changes.
+- [ ] Disconnect network, apply a change, reconnect and verify upload.
+- [ ] Make competing local and GitHub edits; verify conflict is reported and draft retained.
+- [ ] Export conflicting draft, manually merge and verify both changes.
+- [ ] Revoke test token; verify authentication error rather than data loss.
+
+Development checks with Node.js (optional): node --check model.js, node --check app.js, node --check worker.js; node tests/model.test.js.
+
+Live browser integration tests have not yet been performed.

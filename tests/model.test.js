@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const {parse,modify,move}=require('../model.js');
+const original='# Tasks\n- [ ] A\n    - [ ] child\n- [x] B\n## Next\n- [ ] C\n';
+assert.equal(parse(original).tasks.length,4);
+assert.equal(modify(original,1,'check',true),original.replace('[ ] A','[x] A'));
+assert.equal(modify(original,3,'edit','Changed'),original.replace('[x] B','[x] Changed'));
+assert.equal(move(original,1,3,true),'# Tasks\n- [x] B\n- [ ] A\n    - [ ] child\n## Next\n- [ ] C\n');
+assert.equal(modify(original,1,'delete'),'# Tasks\n- [x] B\n## Next\n- [ ] C\n');
+assert.equal(parse('~~~\n- [ ] ignored\n~~~\n- [ ] visible').tasks.length,1);
+console.log('Task model tests passed');
