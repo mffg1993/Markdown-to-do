@@ -1,93 +1,135 @@
 # Markdown Tasks
 
-**Version 2.6.0 · Private beta · Chrome desktop**
+**v2.6.0 · Chrome desktop · Private beta**
 
-Manage your to-do lists as ordinary Markdown files in your own private GitHub repository. The extension provides a visual editor; GitHub stores and versions your data. No dedicated backend, database, subscription or Node.js installation is required for users.
+A lightweight, project-oriented checklist manager that keeps your tasks in ordinary Markdown files on GitHub. Use it for manuscript revisions, meeting follow-ups, experiments, or any project that has a clear set of things to complete.
 
-## Download and install
+**Your checklists, your files, your repository.** No dedicated server, database, subscription, or proprietary file format.
 
-Open [Releases](https://github.com/mffg1993/Markdown-to-do/releases) for tagged builds when available, or use [Code → Download ZIP](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) for the current source. The source archive is directly installable.
+[Download the extension](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) · [Installation guide](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [Changelog](CHANGELOG.md)
 
-1. Extract the ZIP into a permanent directory.
-2. Open `chrome://extensions` in Chrome.
-3. Enable Developer mode and click **Load unpacked**.
-4. Choose the extracted folder containing `manifest.json`.
-5. Pin Markdown Tasks using Chrome's extensions menu. Click **Open tab** for the full editor.
-6. Create a private GitHub repository for your lists, initialize it with a README, and create `Checklists/` by committing `Checklists/.gitkeep` (or your first Markdown checklist). You may instead use an existing private repository. The repository owner should be your own GitHub account.
-7. Generate a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) restricted to the data repository, with **Contents: Read and write**, an expiration and Metadata read access.
-8. In extension Settings enter `your-username/your-list-repository` and the token; enter `Checklists` as the Repository folder (recommended); click **Save connection**.
+## What it does
 
-For the original installation, the data repository is `mffg1993/My-Todo-Lists` and the folder is `Checklists`. The root-level checklists have already been migrated on GitHub. Existing users of that repository must update to v2.6.0 and select the folder on every device; do not create duplicate root lists. See [migration instructions](docs/INSTALLATION.md#migrate-an-existing-installation). Other testers should use their own private repositories and tokens unless intentionally sharing a list repository. A folder may also be used inside an existing repository. Folder selection limits extension operations, not token permissions.
+| Feature | Description |
+| --- | --- |
+| Checklists | One Markdown file per project, with headings, nested tasks, inline editing and reordering. |
+| Priorities | Click to cycle ⚪ unassigned, 🔴 high, 🟠 medium and 🟢 low; filter by priority or completion. |
+| Categories | Pastel section headers, collapsible groups and per-section completion counts. |
+| Task notes | Save multiline meeting answers, explanations and references with individual tasks. |
+| Progress | Animated completion ring counts all tasks and subtasks, including archived tasks. |
+| Deadline | Optional checklist-wide due date with a playful countdown and completion celebration. |
+| Quick links | A small collapsible area for manuscripts, reviews, data and other project resources. |
+| Archive | Archive completed task blocks without losing their notes or progress; restore all when needed. |
+| Import and export | Convert TXT or pasted text, edit Markdown directly, and export the entire list. |
+| GitHub sync | Local drafts, automatic synchronization while Chrome runs, manual sync and conflict detection. |
+| Folder storage | Select an existing folder in your repository, including nested paths; root mode remains supported. |
 
-See [Installation and setup](docs/INSTALLATION.md) for detailed steps, updating and uninstalling.
+## Quick start
 
-## Features
+### 1. Install the extension
 
-- Multiple Markdown lists in one configured repository folder (or root); popup and full browser-tab editor.
-- Interactive checkboxes, direct editing, task deletion, nested tasks, collapsible headings and drag-and-drop / arrow reordering.
-- Four priority states: ⚪ unassigned, 🔴 high, 🟠 medium, 🟢 low.
-- Combined priority and pending/completed filters with matching-task counts and parent context.
-- Import UTF-8 TXT files or pasted text into an editable Markdown preview; create, append, replace or download.
-- Pastel category headings and per-section completion counts.
-- Multiline task notes stored in Markdown.
-- Animated whole-list completion ring, including subtasks.
-- Optional checklist-wide deadline with playful countdown and urgency states.
-- Collapsible quick links for project resources.
-- Archive completed tasks in the same file, preserving notes and lifetime progress; restore all if needed.
-- Raw Markdown editor and full-file export.
-- Local drafts, automatic synchronization while Chrome runs, manual sync and conflict detection.
+1. Download the [current ZIP](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) (requires access to this private source repository). Extract it to a permanent folder.
+2. Open `chrome://extensions` in Chrome and enable Developer mode.
+3. Click **Load unpacked** and choose the folder containing `manifest.json`.
+4. Pin Markdown Tasks to your toolbar. Use **Open tab** for a larger editor.
 
-## Example list
+### 2. Prepare your data repository
+
+Create or choose a private GitHub repository under your own account. Initialize it with a README, then create a folder by committing `Checklists/.gitkeep` or a first Markdown file under `Checklists/`. Git does not track empty directories.
+
+Recommended layout:
+
+```text
+My-Todo-Lists/
+├── README.md
+├── Checklists/
+│   ├── Manuscript-revisions.md
+│   └── Experiments.md
+└── Other-project-data/       # optional, not synchronized by Markdown Tasks
+```
+
+The extension source repository is separate from your data repository. Each user should use their own private repository unless intentionally sharing tasks.
+
+### 3. Connect GitHub
+
+Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new), limited to your data repository, with an expiration, **Contents: Read and write**, and Metadata read access.
+
+Open extension Settings:
+
+| Setting | Example |
+| --- | --- |
+| Repository | `your-username/My-Todo-Lists` |
+| Repository folder | `Checklists` |
+| GitHub token | Your own scoped token |
+
+Click **Save connection**, then **Sync now**. The active location is shown below the list selector. Create a disposable test checklist and verify the GitHub file before relying on synchronization.
+
+Leave the folder blank for root mode. A nested path such as `Research/Checklists` is also supported. Only Markdown files directly in the selected folder on the default branch are scanned; subfolders are not scanned.
+
+## Example checklist
 
 ```markdown
-# Research
+# Manuscript revisions
 
-## Experiments
-- [ ] 🔴 Analyze measurements
-    > Note: Use the corrected calibration from the meeting.
-- [x] 🟢 Calibrate setup
-- [ ] 🟠 Prepare figures
+<!-- markdown-tasks:meta -->
+**Due:** 2026-12-15
+**Quick links:**
+- [Manuscript](<https://example.org/manuscript>)
+<!-- /markdown-tasks:meta -->
+
+## Theory
+- [ ] 🔴 Verify the equations
+    > Note: Confirm the convention used in the meeting.
+- [x] 🟢 Check notation
+
+## Figures
+- [ ] 🟠 Update Figure 1
     - [ ] Export plots
     - [ ] Check labels
-
-## Manuscripts
-- [ ] Revise introduction
 ```
+
+The extension reads and writes the Markdown itself, so your lists remain accessible on GitHub or in any text editor. The deadline, links, notes and archive use readable Markdown with reserved comment markers. Keep those markers intact.
 
 ## Everyday use
 
-Select a file or create a new list. Click its checkbox to change completion, click the priority circle to cycle priorities, or use the pencil to rename a task. Use the arrows or drag handle to reorder. Filter by priority and status to focus on the current work; clear filters before structural edits. To paste an existing Markdown list, open **Markdown source** and click **Apply source changes**. For plain text, use **Import TXT / paste plain text** and review the converted preview.
+Select or create a checklist, check tasks off, edit titles, and use the priority circles to organize work. Add a deadline or quick links when useful. Click the note icon to record meeting answers. Clear filters before structural changes or archiving. Completed task blocks can be archived and restored without changing whole-list progress; restored blocks appear in a Restored tasks section rather than their original positions.
 
-See the [complete user guide](docs/USER_GUIDE.md) for controls and examples.
+For existing Markdown, use **Markdown source → Apply source changes**. For plain text, use **Import TXT / paste plain text** and review the preview before applying.
+
+## Updating and migrating
+
+For an existing unpacked installation, export pending drafts, replace the files in the same extension directory, and click **Reload** in `chrome://extensions`. No automatic extension update is configured.
+
+Version 2.6 introduced folder selection. To move existing lists, first sync or export drafts on every device, move the Markdown files through GitHub or Git, and configure the new folder. The extension does not move files automatically. The same repository's stored token can be reused by leaving the token field blank. Other open editors must be reopened after a location switch.
+
+If your old root files have already moved and a dirty cache blocks the switch, preserve every draft before recovery; do not recreate duplicate root files. See [migration and recovery instructions](docs/INSTALLATION.md#migrate-an-existing-installation).
 
 ## Synchronization and privacy
 
-Applied edits are saved locally; the worker schedules upload around 30 seconds after editing and polls about every minute while Chrome is running. Opening the editor or clicking Sync now also synchronizes. Actual timing depends on network access and Chrome alarms. If a remote version changes while you have a local draft, the extension reports a conflict instead of silently overwriting it. Export the draft, then merge manually.
+Applied edits are saved locally. The worker schedules uploads around 30 seconds after edits and polls roughly every minute while Chrome runs; Sync now requests synchronization directly. Timing depends on network access and Chrome alarms. Remote changes that conflict with a local draft are reported rather than silently overwritten. Export drafts and merge manually when necessary.
 
-Tokens are stored in Chrome local storage and are not encrypted by the extension. Scope tokens to the list repository only, use separate expiring tokens on each computer, and never share or commit them. No token is needed to build the extension.
+Tokens and cached data are stored in Chrome local storage, without additional encryption. Use expiring, repository-scoped tokens and never commit or share them. Folder selection limits normal extension operations, **not** GitHub token permissions: Contents access applies to the entire selected repository. No token is needed to build or test the code. No analytics or additional backend is implemented.
 
-Read the [security policy](SECURITY.md) and [architecture](docs/ARCHITECTURE.md).
+See [SECURITY.md](SECURITY.md).
 
-## Project documentation
+## Documentation
 
-| Document | Purpose |
+| Guide | Contents |
 | --- | --- |
-| [Installation](docs/INSTALLATION.md) | Setup, permissions, updating, removal |
-| [User guide](docs/USER_GUIDE.md) | Tasks, Markdown, priority, filtering, import |
-| [Architecture](docs/ARCHITECTURE.md) | Components, data model, sync and conflicts |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common issues and draft recovery |
-| [Testing](docs/TESTING.md) | Automated checks and manual beta acceptance |
-| [Deployment](docs/DEPLOYMENT.md) | Packaging, private GitHub releases, rollback |
-| [Contributing](CONTRIBUTING.md) | Development and reporting issues |
-| [Security](SECURITY.md) | Data access and responsible reporting |
+| [Installation](docs/INSTALLATION.md) | Setup, folder selection, updates and migration |
+| [User guide](docs/USER_GUIDE.md) | All checklist features and Markdown format |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Sync, conflicts and draft recovery |
+| [Architecture](docs/ARCHITECTURE.md) | Parser, storage, worker and folder scope |
+| [Testing](docs/TESTING.md) | Automated and manual acceptance checks |
+| [Deployment](docs/DEPLOYMENT.md) | Packaging, releases and rollback |
+| [Contributing](CONTRIBUTING.md) | Development and reporting bugs |
+| [Security](SECURITY.md) | Credentials, privacy and reporting |
 | [Changelog](CHANGELOG.md) | Version history |
 
-## Beta status and limitations
+## Beta status
 
-The automated task, priority, filter, text-conversion, note, progress, deadline, links, archive and mocked folder synchronization tests pass. Live Chrome, authenticated GitHub and multiple-computer tests are still required. Use a disposable private list repository for initial testing. Only .md files directly in the selected folder on the default branch are supported (including any README.md in that folder). Markdown parsing is line-oriented, not full CommonMark. Plain-text conversion is heuristic and should be reviewed before applying. Automatic conflict merging, automatic extension updates, Chrome Web Store distribution, Safari and mobile support are not included.
+Model tests and mocked worker synchronization tests have passed during development. Live Chrome, authenticated GitHub and multi-device acceptance testing are still pending. Use a disposable private repository for initial testing.
 
-The source repository is private; only authorized GitHub collaborators can download it. Personal data repositories remain separate.
+Current scope: desktop Chrome, one repository/folder at a time, line-oriented Markdown parsing, no recursive folder scanning or automatic conflict merging. TXT conversion is heuristic. Chrome Web Store distribution, automatic extension updates, Safari and mobile support are not yet included.
 
-## Folder-based storage
-
-Create a folder on GitHub first by committing a file such as `Checklists/.gitkeep` or `Checklists/First-list.md`. In Settings, enter `Checklists` (or a nested path) and save. Leave the token blank to reuse it for the same repository. Leave the folder blank for existing root-based installations. The extension never moves existing files automatically; the maintainer's original lists were moved separately through GitHub. Sync or resolve dirty drafts before changing folders. Only one folder is active at a time; subfolders are not scanned. A GitHub Contents token grants repository-wide access, not folder-only access.
+This source repository is currently private. Access to the extension source does not grant access to anyone's checklist data.
