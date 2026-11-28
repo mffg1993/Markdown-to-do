@@ -55,3 +55,5 @@ Chrome desktop, direct .md files in one selected repository folder (or root) per
 ## Folder scope and cache safety
 
 normalizeFolder validates path segments; listPath prefixes the selected folder to a basename, and endpoint URL-encodes each segment. Every read, write, discard and list operation uses the configured location. New configuration is validated by reading the target directory before replacing the old cache. Dirty caches block location switches. Cache keys remain file basenames within a single active repository/folder. UI messages carry the repository/folder scope key; stale windows cannot edit the new location. Existing configurations without a folder use the root. Missing folders or non-directory paths are errors; files are not moved automatically. Folder filtering is not an authorization boundary.
+
+The original private data repository now uses `Checklists/` for the extension and `Research-Manager/` for separate project-manager data. These are organizational boundaries, not token access boundaries. Root and folder caches are not merged or migrated automatically; an externally moved dirty file is treated as a remote deletion conflict.

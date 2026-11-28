@@ -13,11 +13,11 @@ Open [Releases](https://github.com/mffg1993/Markdown-to-do/releases) for tagged 
 3. Enable Developer mode and click **Load unpacked**.
 4. Choose the extracted folder containing `manifest.json`.
 5. Pin Markdown Tasks using Chrome's extensions menu. Click **Open tab** for the full editor.
-6. Create a separate private GitHub repository for your lists and initialize it with a README. The repository owner should be your own GitHub account.
+6. Create a private GitHub repository for your lists, initialize it with a README, and create `Checklists/` by committing `Checklists/.gitkeep` (or your first Markdown checklist). You may instead use an existing private repository. The repository owner should be your own GitHub account.
 7. Generate a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) restricted to the data repository, with **Contents: Read and write**, an expiration and Metadata read access.
-8. In extension Settings enter `your-username/your-list-repository` and the token; optionally enter an existing folder such as `Checklists`; click **Save connection**.
+8. In extension Settings enter `your-username/your-list-repository` and the token; enter `Checklists` as the Repository folder (recommended); click **Save connection**.
 
-For the original installation, the data repository is `mffg1993/My-Todo-Lists`. Other testers should use their own private repositories and tokens unless intentionally sharing a list repository. A folder may also be used inside an existing repository. Folder selection limits extension operations, not token permissions.
+For the original installation, the data repository is `mffg1993/My-Todo-Lists` and the folder is `Checklists`. The root-level checklists have already been migrated on GitHub. Existing users of that repository must update to v2.6.0 and select the folder on every device; do not create duplicate root lists. See [migration instructions](docs/INSTALLATION.md#migrate-an-existing-installation). Other testers should use their own private repositories and tokens unless intentionally sharing a list repository. A folder may also be used inside an existing repository. Folder selection limits extension operations, not token permissions.
 
 See [Installation and setup](docs/INSTALLATION.md) for detailed steps, updating and uninstalling.
 
@@ -84,10 +84,10 @@ Read the [security policy](SECURITY.md) and [architecture](docs/ARCHITECTURE.md)
 
 ## Beta status and limitations
 
-The automated task, priority, filter, text-conversion, note, progress, deadline, links and archive tests pass. Live Chrome, authenticated GitHub and multiple-computer tests are still required. Use a disposable private list repository for initial testing. Only .md files directly in the selected folder on the default branch are supported (including any README.md in that folder). Markdown parsing is line-oriented, not full CommonMark. Plain-text conversion is heuristic and should be reviewed before applying. Automatic conflict merging, automatic extension updates, Chrome Web Store distribution, Safari and mobile support are not included.
+The automated task, priority, filter, text-conversion, note, progress, deadline, links, archive and mocked folder synchronization tests pass. Live Chrome, authenticated GitHub and multiple-computer tests are still required. Use a disposable private list repository for initial testing. Only .md files directly in the selected folder on the default branch are supported (including any README.md in that folder). Markdown parsing is line-oriented, not full CommonMark. Plain-text conversion is heuristic and should be reviewed before applying. Automatic conflict merging, automatic extension updates, Chrome Web Store distribution, Safari and mobile support are not included.
 
 The source repository is private; only authorized GitHub collaborators can download it. Personal data repositories remain separate.
 
 ## Folder-based storage
 
-Create a folder on GitHub first by committing a file such as `Checklists/.gitkeep` or `Checklists/First-list.md`. In Settings, enter `Checklists` (or a nested path) and save. Leave the token blank to reuse it for the same repository. Leave the folder blank for existing root-based installations. Existing files are not moved automatically. Sync or resolve dirty drafts before changing folders. Only one folder is active at a time; subfolders are not scanned. A GitHub Contents token grants repository-wide access, not folder-only access.
+Create a folder on GitHub first by committing a file such as `Checklists/.gitkeep` or `Checklists/First-list.md`. In Settings, enter `Checklists` (or a nested path) and save. Leave the token blank to reuse it for the same repository. Leave the folder blank for existing root-based installations. The extension never moves existing files automatically; the maintainer's original lists were moved separately through GitHub. Sync or resolve dirty drafts before changing folders. Only one folder is active at a time; subfolders are not scanned. A GitHub Contents token grants repository-wide access, not folder-only access.

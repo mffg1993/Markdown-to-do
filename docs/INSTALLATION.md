@@ -13,12 +13,12 @@ Desktop Google Chrome, a GitHub account, access to the source repository or its 
 
 ## Create a data repository and token
 
-1. Create a private repository, e.g. My-Todo-Lists, on your own account. Add a README to initialize the default branch.
+1. Create or select a private repository, e.g. My-Todo-Lists, on your own account. Initialize the default branch with a README. Create `Checklists/.gitkeep` or a first Markdown file inside `Checklists/` to establish the folder.
 2. Go to https://github.com/settings/personal-access-tokens/new.
 3. Choose a descriptive name, expiration, and the account owning the data repository. Choose Only select repositories and select only the data repository.
 4. Under Repository permissions, set Contents to Read and write; Metadata read access is normally included.
 5. Generate the token and copy it directly into extension Settings. Do not send it to the developer, paste it into chat, or store it in a list.
-6. Enter owner/repository (without a URL or .git), e.g. your-username/My-Todo-Lists, optionally enter an existing folder such as Research/Checklists, then Save connection.
+6. Enter owner/repository (without a URL or .git), e.g. your-username/My-Todo-Lists, enter an existing folder such as Checklists (recommended) or Research/Checklists, then Save connection.
 
 Each participant should use their own private data repository. Sharing a repository deliberately means that users with access can read and modify its tasks. GitHub organization policies may require token approval.
 
@@ -45,3 +45,22 @@ Sync or export any pending drafts first. Remove Markdown Tasks in chrome://exten
 5. To migrate existing root lists, first sync/export them and move the desired files using GitHub or Git. Then switch the extension to the folder. This update does not move, copy or delete remote files automatically.
 
 Only direct .md files are shown; there is no recursive scan or folder browser. The folder must exist and be accessible. Reopen other editor tabs after changing location. A token with Contents permission can access the entire repository; use a separate private repository if strict data separation is required.
+
+## Migrate an existing installation
+
+For the original private data repository, the lists were moved from the root into `Checklists/` in GitHub commit `e60d5eb562eb38f6308136252114cba9e43564a5`. The root README and Research-Manager directory were left intact. This migration applies to that repository only; other users can choose their own folder names or keep root storage.
+
+1. On every computer, export any unsynchronized local or unapplied raw drafts before updating. Avoid editing with an old root-configured extension after the move.
+2. Download v2.6.0, replace files in the same unpacked extension directory and reload it in Chrome.
+3. Open Settings and enter:
+
+   | Field | Value for original installation |
+   | --- | --- |
+   | Repository | `mffg1993/My-Todo-Lists` |
+   | Repository folder | `Checklists` |
+   | Token | Leave blank to reuse the saved token for this repository |
+
+4. Save connection, then Sync now. Reopen any other editor tabs. Confirm the location and lists before editing.
+5. If the switch is blocked by dirty drafts from the old root location, do not recreate the old files. Export each affected draft and preserve it outside the extension. Verify the corresponding remote file inside the new folder. The old path no longer exists, so Reload remote may fail. After confirming all drafts are safely exported, a fresh installation in a different unpacked directory can be connected to the new folder with a scoped token; manually merge the exported changes into the corresponding lists. Keep the old installation until recovery is verified.
+
+For other repositories, coordinate the move: sync/export on every device, close old editors, move the desired Markdown files through Git, and configure the new folder. Moving files changes their paths; it does not change their contents. Root-only clients do not automatically follow moved files.

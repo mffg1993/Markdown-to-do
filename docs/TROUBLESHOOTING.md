@@ -6,6 +6,7 @@
 | 401 Unauthorized | Check token expiration, regenerate a scoped token and reconnect. |
 | 403 Forbidden | Check Contents read/write, selected repository, organization approval and API rate limits. |
 | 404 Not Found | Confirm owner/repo, private access and that the default branch has an initial commit. |
+| Lists disappeared after migration | Update to v2.6.0, set Repository folder to Checklists (or your chosen folder), save connection, and sync. Do not recreate root files. |
 | No tasks | Select a .md file directly inside the configured folder; use Markdown checkbox syntax outside fenced code. |
 | Missing tasks | Clear both filters and expand headings; inspect full Markdown source. |
 | Pending changes | Verify network, token and Chrome running; click Sync now and inspect status. |
@@ -36,3 +37,7 @@ Include extension version, Chrome version, operating system, steps to reproduce,
 
 - Folder not found: create a file such as `Checklists/.gitkeep` on the default branch, verify the relative path and token permissions, then reconnect.
 - Location switch blocked: sync or export and resolve every dirty list; apply/export unapplied raw drafts. A stale editor must be reopened before saving.
+
+## Recover a draft after a folder migration
+
+If an older root-based cache contains dirty drafts after the remote files have moved, the worker may report a remote deletion conflict and refuse the folder switch. Export every affected draft before attempting recovery. A deleted old path cannot be reloaded. Verify the exported copies and the new folder on GitHub, then use a fresh installation in a different unpacked directory if necessary, with the correct folder and token. Manually merge drafts into the files in the new folder. Do not remove the original installation until all recovered changes are verified on GitHub. See [installation migration steps](INSTALLATION.md#migrate-an-existing-installation).

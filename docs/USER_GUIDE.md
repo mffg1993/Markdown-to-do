@@ -105,3 +105,5 @@ When a conflict is reported, export the full draft, reload the remote copy if it
 ## Checklist location
 
 Settings → Repository folder chooses an existing folder on GitHub, or blank for root. The active location is displayed below the list selector. Only direct Markdown files are listed. New lists and imports are created there; notes, deadlines, links and archives stay within their original list files. Resolve pending drafts before switching and reopen other editor windows. Folder switching does not move files.
+
+For the original installation, select `Checklists` under `mffg1993/My-Todo-Lists`. `Research-Manager/` is a separate tool's directory and is not scanned. For your own repository, choose any existing relative folder or retain root mode. See [migration instructions](INSTALLATION.md#migrate-an-existing-installation).

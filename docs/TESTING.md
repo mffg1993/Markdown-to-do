@@ -12,7 +12,7 @@ node tests/model.test.js
 node tests/worker.test.js
 ```
 
-The model tests cover task parsing, completion, editing, nested block movement/deletion, fenced code, priority changes and preservation, combined filters and parent/heading context, and TXT conversion. They do not simulate Chrome APIs, DOM interactions or authenticated GitHub requests.
+The model tests cover task parsing, completion, editing, nested block movement/deletion, fenced code, priority changes and preservation, combined filters and parent/heading context, and TXT conversion. Model tests exercise pure Markdown transformations, including notes, progress, deadline metadata, links and archive operations. Separate worker tests mock Chrome storage and GitHub API responses to exercise folder synchronization and scope switching. Neither suite exercises live Chrome DOM interactions or authenticated GitHub requests.
 
 ## Manual acceptance checklist
 
@@ -88,3 +88,5 @@ Record Chrome version, OS, tested commit, date and pass/fail results. Automated 
 - [ ] Create, import, edit and reload lists; confirm commits only target the selected folder.
 - [ ] Test invalid/missing folder, token reuse, dirty-draft switch refusal, same-named lists across folders, and stale open tabs.
 - [ ] Verify legacy blank folder installations continue to sync root files.
+- [ ] Simulate a root-to-folder move with clean and dirty cached lists; confirm old-path conflicts retain dirty drafts, new-folder lists are visible, and no root duplicates are created.
+- [ ] Verify the root README and other tool folders are excluded from folder-scoped synchronization.

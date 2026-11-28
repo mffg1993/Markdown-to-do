@@ -6,6 +6,7 @@
 - Scope all list reads, writes and imports to the selected folder; prevent stale editor writes and location changes with dirty drafts.
 - Reuse the existing token when switching folders in the same repository. No automatic file migration.
 - Updated documentation and mocked worker tests.
+- The original data repository was separately migrated to `Checklists/`; documented the new connection settings and recovery steps for old root-based caches. No additional extension version bump for documentation-only changes.
 
 ## 2.5.0 — Private beta
 
