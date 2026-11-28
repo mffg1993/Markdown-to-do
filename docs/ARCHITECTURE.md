@@ -38,11 +38,11 @@ textToMarkdown uses deterministic heuristics to convert UTF-8 plain text to a ch
 
 ## Local state and messages
 
-chrome.storage.local stores cfg (repository and token) and cache. Each cache record contains text, base, sha, dirty, optionally error. The base and SHA represent the last known remote file, not a guaranteed latest version. Worker messages: connect, edit, new, discard and sync. Edit requires matching previous local text, protecting against stale editor writes. Worker operations are serialized within the worker. Chrome storage changes refresh the editor. An unapplied source or import preview is transient.
+chrome.storage.local stores cfg (repository, optional relative folder and token) and cache. Each cache record contains text, base, sha, dirty, optionally error. The base and SHA represent the last known remote file, not a guaranteed latest version. Worker messages: connect, edit, new, discard and sync. Edit requires matching previous local text, protecting against stale editor writes. Worker operations are serialized within the worker. Chrome storage changes refresh the editor. An unapplied source or import preview is transient.
 
 ## Synchronization
 
-A new edit schedules an upload alarm (~30 seconds); polling runs roughly every minute. The worker lists root entries, fetches new or changed Markdown and retries dirty copies. It encodes UTF-8 content for the Contents API. Existing-file updates include the cached blob SHA. If remote SHA differs and the remote content does not already equal the local draft, the worker retains the draft and reports a conflict. Remote deletion of a dirty existing file is also a conflict. Successful updates become GitHub commits. There is no automatic three-way merge, distributed lock or guarantee of immediate background scheduling. File listing and fetch use the repository's default branch.
+A new edit schedules an upload alarm (~30 seconds); polling runs roughly every minute. The worker lists selected-folder entries, fetches new or changed Markdown and retries dirty copies. It encodes UTF-8 content for the Contents API. Existing-file updates include the cached blob SHA. If remote SHA differs and the remote content does not already equal the local draft, the worker retains the draft and reports a conflict. Remote deletion of a dirty existing file is also a conflict. Successful updates become GitHub commits. There is no automatic three-way merge, distributed lock or guarantee of immediate background scheduling. File listing and fetch use the repository's default branch.
 
 ## Security boundaries
 
@@ -50,4 +50,8 @@ Only api.github.com is requested as a host permission. Tokens and cached task da
 
 ## Supported scope
 
-Chrome desktop, root-level .md files, one selected repository per installation. Use small text files and one editor window per Chrome profile where possible. API rate limits, browser storage quotas, sleeping devices and concurrent changes can affect synchronization. Multi-device behavior requires live acceptance testing. Safari and PWA support are future work.
+Chrome desktop, direct .md files in one selected repository folder (or root) per installation. Use small text files and one editor window per Chrome profile where possible. API rate limits, browser storage quotas, sleeping devices and concurrent changes can affect synchronization. Multi-device behavior requires live acceptance testing. Safari and PWA support are future work.
+
+## Folder scope and cache safety
+
+normalizeFolder validates path segments; listPath prefixes the selected folder to a basename, and endpoint URL-encodes each segment. Every read, write, discard and list operation uses the configured location. New configuration is validated by reading the target directory before replacing the old cache. Dirty caches block location switches. Cache keys remain file basenames within a single active repository/folder. UI messages carry the repository/folder scope key; stale windows cannot edit the new location. Existing configurations without a folder use the root. Missing folders or non-directory paths are errors; files are not moved automatically. Folder filtering is not an authorization boundary.

@@ -6,10 +6,10 @@
 | 401 Unauthorized | Check token expiration, regenerate a scoped token and reconnect. |
 | 403 Forbidden | Check Contents read/write, selected repository, organization approval and API rate limits. |
 | 404 Not Found | Confirm owner/repo, private access and that the default branch has an initial commit. |
-| No tasks | Select a root-level .md file; use Markdown checkbox syntax outside fenced code. |
+| No tasks | Select a .md file directly inside the configured folder; use Markdown checkbox syntax outside fenced code. |
 | Missing tasks | Clear both filters and expand headings; inspect full Markdown source. |
 | Pending changes | Verify network, token and Chrome running; click Sync now and inspect status. |
-| Different computers disagree | Verify the same data repository, successful upload and retrieval; sync on both. |
+| Different computers disagree | Verify the same data repository and folder, successful upload and retrieval; sync on both. |
 | Import looks wrong | Edit the Markdown preview before Apply; ambiguous text is heuristic. |
 | Duplicate filename | Pick a different name or select the existing file and append. |
 | Archived task missing from active list | Expand View archived tasks or Restore all; archive is included in raw source/export. |
@@ -28,8 +28,11 @@
 5. Apply source changes, click Sync now, and verify GitHub.
 6. If the remote file was deleted, keep the exported draft and import it as a new file or recreate the file directly on GitHub.
 
-Do not remove the extension, change repositories, discard drafts or clear Chrome data before exporting unsynchronized work. GitHub cannot recover text that was never uploaded.
+Do not remove the extension, change repositories or folders, discard drafts or clear Chrome data before exporting unsynchronized work. GitHub cannot recover text that was never uploaded.
 
 ## Reporting a bug
 
 Include extension version, Chrome version, operating system, steps to reproduce, expected/actual behavior and a sanitized example Markdown document. Include a redacted error from chrome://extensions → service worker inspection if useful. Never attach tokens, full private lists, authorization headers or unsanitized browser storage.
+
+- Folder not found: create a file such as `Checklists/.gitkeep` on the default branch, verify the relative path and token permissions, then reconnect.
+- Location switch blocked: sync or export and resolve every dirty list; apply/export unapplied raw drafts. A stale editor must be reopened before saving.

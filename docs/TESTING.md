@@ -9,6 +9,7 @@ node --check model.js
 node --check app.js
 node --check worker.js
 node tests/model.test.js
+node tests/worker.test.js
 ```
 
 The model tests cover task parsing, completion, editing, nested block movement/deletion, fenced code, priority changes and preservation, combined filters and parent/heading context, and TXT conversion. They do not simulate Chrome APIs, DOM interactions or authenticated GitHub requests.
@@ -79,4 +80,11 @@ Use an initialized disposable private repository and a separate scoped token. Do
 
 ## Release gate
 
-Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.5.0, including deadlines, links and archive. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.
+Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.6.0, including mocked folder synchronization. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.
+
+### Folder storage
+
+- [ ] Connect to an existing nested folder; verify root README and subfolder contents are excluded.
+- [ ] Create, import, edit and reload lists; confirm commits only target the selected folder.
+- [ ] Test invalid/missing folder, token reuse, dirty-draft switch refusal, same-named lists across folders, and stale open tabs.
+- [ ] Verify legacy blank folder installations continue to sync root files.

@@ -2,7 +2,7 @@
 
 ## Working with lists
 
-Select a root-level Markdown file in the dropdown. New list creates a new .md file; use letters, numbers, underscores, hyphens and spaces in new filenames. The README of your data repository may also appear. Open tab provides a larger editor.
+Select a Markdown file directly inside the configured repository folder in the dropdown. New list creates a new .md file; use letters, numbers, underscores, hyphens and spaces in new filenames. A README in the selected folder may also appear; the root README is not shown when a subfolder is selected. Open tab provides a larger editor.
 
 | Control | Function |
 | --- | --- |
@@ -101,3 +101,7 @@ The converter recognizes Markdown headings, underlined titles, uppercase titles,
 Saved / up to date means the current cached file has no pending local change; it is not proof another device has already refreshed. Pending means a local draft is waiting for upload. Click Sync now for immediate synchronization. Chrome must be running; sleep, offline operation or API errors can delay sync.
 
 When a conflict is reported, export the full draft, reload the remote copy if it exists, merge your changes through Markdown source, apply and sync. Never discard the only copy of a draft. GitHub commit history lets you inspect earlier uploaded versions. See TROUBLESHOOTING.md.
+
+## Checklist location
+
+Settings → Repository folder chooses an existing folder on GitHub, or blank for root. The active location is displayed below the list selector. Only direct Markdown files are listed. New lists and imports are created there; notes, deadlines, links and archives stay within their original list files. Resolve pending drafts before switching and reopen other editor windows. Folder switching does not move files.

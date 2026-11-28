@@ -22,8 +22,8 @@ On Windows, use `py scripts/package.py` if needed. The script uses only Python's
 
 1. Ensure the intended commit is on main and tests pass.
 2. Open https://github.com/mffg1993/Markdown-to-do/releases/new while signed in as an authorized maintainer.
-3. Create tag v2.5.0 targeting the verified commit (or use the manifest version for future releases).
-4. Use title Markdown Tasks v2.5.0 — Private beta. Copy the corresponding CHANGELOG entry and state the live acceptance limitations.
+3. Create tag v2.6.0 targeting the verified commit (or use the manifest version for future releases).
+4. Use title Markdown Tasks v2.6.0 — Private beta. Copy the corresponding CHANGELOG entry and state the live acceptance limitations.
 5. Attach the generated runtime ZIP and checksum; select **Set as a pre-release**; publish.
 6. Invite only intended testers to the private source repository, or privately distribute the ZIP. Each tester uses their own private lists and scoped token.
 7. Ask testers to complete TESTING.md using disposable data before using important lists.

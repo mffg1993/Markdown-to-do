@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Desktop Google Chrome, a GitHub account, access to the source repository or its unpacked ZIP, and a separate initialized private GitHub repository for lists. No developer tools are required for normal use.
+Desktop Google Chrome, a GitHub account, access to the source repository or its unpacked ZIP, and an initialized private GitHub repository for lists (dedicated repository or an existing repository folder). No developer tools are required for normal use.
 
 ## Install from GitHub
 
@@ -18,7 +18,7 @@ Desktop Google Chrome, a GitHub account, access to the source repository or its 
 3. Choose a descriptive name, expiration, and the account owning the data repository. Choose Only select repositories and select only the data repository.
 4. Under Repository permissions, set Contents to Read and write; Metadata read access is normally included.
 5. Generate the token and copy it directly into extension Settings. Do not send it to the developer, paste it into chat, or store it in a list.
-6. Enter owner/repository (without a URL or .git), e.g. your-username/My-Todo-Lists, then Save connection.
+6. Enter owner/repository (without a URL or .git), e.g. your-username/My-Todo-Lists, optionally enter an existing folder such as Research/Checklists, then Save connection.
 
 Each participant should use their own private data repository. Sharing a repository deliberately means that users with access can read and modify its tasks. GitHub organization policies may require token approval.
 
@@ -35,3 +35,13 @@ To roll back, replace the files with a previously verified release and reload. E
 ## Uninstall
 
 Sync or export any pending drafts first. Remove Markdown Tasks in chrome://extensions; revoke that installation's token in GitHub settings. Removing the extension does not delete the remote repository, but local unsynchronized data may be lost.
+
+## Configure or switch a checklist folder
+
+1. On GitHub, create an existing folder by committing a file such as `Checklists/.gitkeep`. Git does not track empty directories.
+2. Open Settings. Enter the repository and the relative folder path, e.g. `Checklists` or `Research/Checklists`. Do not paste a GitHub URL. Leave the folder blank to use the root.
+3. For the same repository, leave the token blank to reuse the stored token; for another repository, supply its scoped token.
+4. Sync existing dirty drafts first and apply or export any raw Markdown draft. Save connection. The selected folder is shown under the list selector.
+5. To migrate existing root lists, first sync/export them and move the desired files using GitHub or Git. Then switch the extension to the folder. This update does not move, copy or delete remote files automatically.
+
+Only direct .md files are shown; there is no recursive scan or folder browser. The folder must exist and be accessible. Reopen other editor tabs after changing location. A token with Contents permission can access the entire repository; use a separate private repository if strict data separation is required.

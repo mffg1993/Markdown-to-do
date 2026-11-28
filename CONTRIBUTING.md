@@ -14,6 +14,7 @@ node --check model.js
 node --check app.js
 node --check worker.js
 node tests/model.test.js
+node tests/worker.test.js
 ```
 
 Node.js is a development dependency only. No npm packages are needed. Use a dedicated test token restricted to a test data repository; never commit credentials. Avoid destructive tests with actual personal lists.

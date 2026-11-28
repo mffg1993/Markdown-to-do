@@ -2,13 +2,92 @@ let queue=Promise.resolve();
 const serial=fn=>{const p=queue.then(fn);queue=p.catch(()=>{});return p};
 const encode=s=>{const a=new TextEncoder().encode(s);let r='';for(let i=0;i<a.length;i+=8192)r+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(r)};
 const decode=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
-const endpoint=p=>'/contents/'+p.split('/').map(encodeURIComponent).join('/');
-async function api(cfg,p,opts={}){if(!cfg.repo||!cfg.token)throw Error('Connect GitHub first');const r=await fetch('https://api.github.com/repos/'+cfg.repo+p,{...opts,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}});if(!r.ok){const j=await r.json().catch(()=>({}));const e=Error(r.status+': '+(j.message||r.statusText));e.code=r.status;throw e}return r.json()}
+function normalizeFolder(value=''){
+ if(typeof value!=='string')throw Error('Invalid folder path');
+ const folder=value.trim().replace(/^\/+|\/+$/g,'');
+ if(!folder)return '';
+ if(folder.split('/').some(s=>!s||s!==s.trim()||s==='.'||s==='..'||s.toLowerCase()==='.git'||/[\u0000-\u001f\u007f\\]/.test(s)))throw Error('Enter a relative folder path, e.g. Research/Checklists.');
+ return folder;
+}
+const scopeKey=cfg=>JSON.stringify([cfg.repo||'',cfg.folder||'']);
+const endpoint=p=>'/contents'+(p?'/'+p.split('/').map(encodeURIComponent).join('/'):'');
+function listPath(cfg,p){
+ if(typeof p!=='string'||!p||/[/\\\u0000-\u001f\u007f]/.test(p)||!/\.md$/i.test(p))throw Error('Invalid Markdown filename');
+ return (cfg.folder?cfg.folder+'/':'')+p;
+}
+async function api(cfg,p,opts={}){
+ if(!cfg.repo||!cfg.token)throw Error('Connect GitHub first');
+ const r=await fetch('https://api.github.com/repos/'+cfg.repo+p,{...opts,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}});
+ if(!r.ok){const j=await r.json().catch(()=>({}));const e=Error(r.status+': '+(j.message||r.statusText));e.code=r.status;throw e}return r.json();
+}
 async function state(){const s=await chrome.storage.local.get(['cfg','cache']);return {cfg:s.cfg||{},cache:s.cache||{}}}
 async function save(cache){await chrome.storage.local.set({cache})}
-async function syncOne(cfg,cache,p){let c=cache[p];try{let r;try{r=await api(cfg,endpoint(p))}catch(e){if(e.code!==404)throw e;if(!(c?.dirty&&c.sha==null)){if(c?.dirty){c.error='Conflict: remote file deleted';return}delete cache[p];return}}const remote=r?decode(r.content):'';if(!c?.dirty){cache[p]={text:remote,base:remote,sha:r.sha,dirty:false};return}if(r&&remote===c.text){cache[p]={text:remote,base:remote,sha:r.sha,dirty:false};return}if((r?.sha??null)!==(c.sha??null)){c.error='Conflict: remote file changed. Export draft or reload remote.';return}const payload={message:'Update '+p,content:encode(c.text)};if(c.sha)payload.sha=c.sha;const result=await api(cfg,endpoint(p),{method:'PUT',body:JSON.stringify(payload)});cache[p]={text:c.text,base:c.text,sha:result.content.sha,dirty:false};}catch(e){if(c)c.error=e.message;else throw e}}
-async function refresh(cfg,cache){const entries=await api(cfg,'/contents');const names=entries.filter(x=>x.type==='file'&&/\.md$/i.test(x.name)).map(x=>x.name);for(const p of new Set([...names,...Object.keys(cache)])){if(!cache[p]||cache[p].dirty||!names.includes(p)||entries.find(x=>x.name===p)?.sha!==cache[p].sha)await syncOne(cfg,cache,p);await save(cache)}}
-async function handle(m){let {cfg,cache}=await state();if(m.type==='connect'){if(!/^[\w.-]+\/[\w.-]+$/.test(m.repo)||!m.token)throw Error('Enter owner/repository and token');if(cfg.repo!==m.repo&&Object.values(cache).some(c=>c.dirty))throw Error('Resolve local drafts before changing repository');const next={repo:m.repo,token:m.token};await api(next,'/contents');if(cfg.repo!==m.repo)cache={};cfg=next;await chrome.storage.local.set({cfg,cache});await refresh(cfg,cache)}else if(m.type==='edit'){const c=cache[m.path];if(!c||c.text!==m.previous)throw Error('Local file changed in another window; copy your edit before refreshing.');cache[m.path]={...c,text:m.text,dirty:m.text!==c.base||c.sha==null};await save(cache);await chrome.alarms.create('upload',{delayInMinutes:0.5});}else if(m.type==='new'){if(!/^[\w -]+\.md$/i.test(m.path)||cache[m.path])throw Error('Invalid or existing filename');if(m.initialText!==undefined&&(typeof m.initialText!=='string'||m.initialText.length>1000000))throw Error('Invalid or oversized imported content');cache[m.path]={text:m.initialText??('# '+m.path.slice(0,-3)+'\n\n'),base:'',sha:null,dirty:true};await save(cache);await chrome.alarms.create('upload',{delayInMinutes:0.5})}else if(m.type==='discard'){const r=await api(cfg,endpoint(m.path));const t=decode(r.content);cache[m.path]={text:t,base:t,sha:r.sha,dirty:false};await save(cache)}else if(m.type==='sync'){if(cfg.token)await refresh(cfg,cache)}return {ok:true,cache,cfg:{repo:cfg.repo||'',connected:!!cfg.token}}}
-chrome.runtime.onMessage.addListener((m,s,reply)=>{serial(()=>handle(m)).then(reply,e=>reply({ok:false,error:e.message}));return true});
-chrome.alarms.onAlarm.addListener(()=>serial(async()=>{const {cfg,cache}=await state();if(cfg.token)await refresh(cfg,cache)}).catch(e=>console.warn(e.message)));
-async function setup(){if(!await chrome.alarms.get('poll'))await chrome.alarms.create('poll',{periodInMinutes:1})}chrome.runtime.onInstalled.addListener(setup);chrome.runtime.onStartup.addListener(setup);setup();
+async function folderEntries(cfg){
+ let entries;
+ try{entries=await api(cfg,endpoint(cfg.folder||''))}
+ catch(e){if(e.code===404&&cfg.folder)throw Error('Folder not found or inaccessible: '+cfg.folder+'. Create it on GitHub with a file first and verify permissions.');throw e}
+ if(!Array.isArray(entries))throw Error('Selected path is not a folder.');
+ return entries;
+}
+async function syncOne(cfg,cache,p){
+ let c=cache[p];
+ try{
+  const remotePath=listPath(cfg,p);
+  let r;
+  try{r=await api(cfg,endpoint(remotePath))}
+  catch(e){if(e.code!==404)throw e;if(!(c?.dirty&&c.sha==null)){if(c?.dirty){c.error='Conflict: remote file deleted';return}delete cache[p];return}}
+  if(r&&r.type!=='file')throw Error('Selected path is not a regular file.');
+  const remote=r?decode(r.content):'';
+  if(!c?.dirty){cache[p]={text:remote,base:remote,sha:r.sha,dirty:false};return}
+  if(r&&remote===c.text){cache[p]={text:remote,base:remote,sha:r.sha,dirty:false};return}
+  if((r?.sha??null)!==(c.sha??null)){c.error='Conflict: remote file changed. Export draft or reload remote.';return}
+  const payload={message:'Update '+remotePath,content:encode(c.text)};if(c.sha)payload.sha=c.sha;
+  const result=await api(cfg,endpoint(remotePath),{method:'PUT',body:JSON.stringify(payload)});
+  cache[p]={text:c.text,base:c.text,sha:result.content.sha,dirty:false};
+ }catch(e){if(c)c.error=e.message;else throw e}
+}
+async function refresh(cfg,cache,entries=null,persist=true){
+ entries=entries??await folderEntries(cfg);
+ const files=new Map(entries.filter(x=>x.type==='file'&&/\.md$/i.test(x.name)).map(x=>[x.name,x.sha]));
+ for(const p of new Set([...files.keys(),...Object.keys(cache)])){
+  if(!cache[p]||cache[p].dirty||!files.has(p)||files.get(p)!==cache[p].sha)await syncOne(cfg,cache,p);
+  if(persist)await save(cache);
+ }
+}
+async function handle(m){
+ let {cfg,cache}=await state();
+ if(m.scope!==scopeKey(cfg))throw Error('The repository or folder changed in another editor. Export any draft and reopen the extension.');
+ if(m.type==='connect'){
+  if(!/^[\w.-]+\/[\w.-]+$/.test(m.repo))throw Error('Enter owner/repository');
+  const folder=normalizeFolder(m.folder);
+  const token=m.token||(cfg.repo===m.repo?cfg.token:'');
+  if(!token)throw Error('Enter a GitHub token for this repository.');
+  const next={repo:m.repo,folder,token};
+  const changed=scopeKey(cfg)!==scopeKey(next);
+  if(changed&&Object.values(cache).some(c=>c.dirty))throw Error('Sync or export and resolve all local drafts before changing repository or folder.');
+  const entries=await folderEntries(next);
+  const candidate=changed?{}:cache;
+  await refresh(next,candidate,entries,false);
+  cfg=next;cache=candidate;await chrome.storage.local.set({cfg,cache});
+ }else if(m.type==='edit'){
+  const c=cache[m.path];listPath(cfg,m.path);
+  if(!c||c.text!==m.previous)throw Error('Local file changed in another window; copy your edit before refreshing.');
+  cache[m.path]={...c,text:m.text,dirty:m.text!==c.base||c.sha==null};await save(cache);await chrome.alarms.create('upload',{delayInMinutes:0.5});
+ }else if(m.type==='new'){
+  if(!/^[\w -]+\.md$/i.test(m.path)||cache[m.path])throw Error('Invalid or existing filename');
+  listPath(cfg,m.path);
+  if(m.initialText!==undefined&&(typeof m.initialText!=='string'||m.initialText.length>1000000))throw Error('Invalid or oversized imported content');
+  cache[m.path]={text:m.initialText??('# '+m.path.slice(0,-3)+'\n\n'),base:'',sha:null,dirty:true};await save(cache);await chrome.alarms.create('upload',{delayInMinutes:0.5});
+ }else if(m.type==='discard'){
+  const r=await api(cfg,endpoint(listPath(cfg,m.path)));if(r.type!=='file')throw Error('Selected path is not a regular file.');
+  const t=decode(r.content);cache[m.path]={text:t,base:t,sha:r.sha,dirty:false};await save(cache);
+ }else if(m.type==='sync'){if(cfg.token)await refresh(cfg,cache)}
+ return {ok:true,cache,cfg:{repo:cfg.repo||'',folder:cfg.folder||'',scope:scopeKey(cfg),connected:!!cfg.token}};
+}
+if(typeof module!=='undefined')module.exports={normalizeFolder,scopeKey,endpoint,listPath,handle};
+if(typeof chrome!=='undefined'&&chrome.runtime){
+ chrome.runtime.onMessage.addListener((m,s,reply)=>{serial(()=>handle(m)).then(reply,e=>reply({ok:false,error:e.message}));return true});
+ chrome.alarms.onAlarm.addListener(()=>serial(async()=>{const {cfg,cache}=await state();if(cfg.token)await refresh(cfg,cache)}).catch(e=>console.warn(e.message)));
+ async function setup(){if(!await chrome.alarms.get('poll'))await chrome.alarms.create('poll',{periodInMinutes:1})}
+ chrome.runtime.onInstalled.addListener(setup);chrome.runtime.onStartup.addListener(setup);setup();
+}

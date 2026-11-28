@@ -2,7 +2,7 @@
 
 ## Supported version
 
-2.5.0 is the current private beta. It is not a security-audited production service. Use a disposable data repository for initial testing.
+2.6.0 is the current private beta. It is not a security-audited production service. Use a disposable data repository for initial testing.
 
 ## Credentials and data
 
@@ -21,3 +21,5 @@ If a token is exposed, revoke it immediately in GitHub settings, inspect reposit
 ## Reporting vulnerabilities
 
 Report privately to the repository owner through an agreed private channel. Do not post credentials, private task contents or exploit details in a public issue. Provide a sanitized minimal reproduction, affected version and impact. No formal response-time guarantee is offered.
+
+A selected folder limits the extension's normal synchronization paths, not the permissions of the GitHub token. Contents read/write applies to the selected repository as a whole. Do not assume folders isolate collaborators or sensitive files.

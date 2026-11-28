@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.0 — Private beta
+
+- Select an existing GitHub repository folder, including nested paths; legacy root connections remain supported.
+- Scope all list reads, writes and imports to the selected folder; prevent stale editor writes and location changes with dirty drafts.
+- Reuse the existing token when switching folders in the same repository. No automatic file migration.
+- Updated documentation and mocked worker tests.
+
 ## 2.5.0 — Private beta
 
 Added checklist-level deadline countdown, named quick links, and reversible same-file archiving of completed task blocks. Archived tasks remain part of overall progress. Updated documentation and regression tests. Live browser acceptance remains pending.

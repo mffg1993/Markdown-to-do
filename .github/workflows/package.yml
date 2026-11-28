@@ -23,6 +23,7 @@ jobs:
           node --check app.js
           node --check worker.js
           node tests/model.test.js
+          node tests/worker.test.js
       - name: Package runtime files
         run: python3 scripts/package.py
       - name: Upload installable archive and checksum

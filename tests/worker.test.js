@@ -1,0 +1,56 @@
+const assert=require('node:assert/strict');
+const {normalizeFolder,scopeKey,endpoint,listPath,handle}=require('../worker.js');
+(async()=>{
+ assert.equal(normalizeFolder(' /Research/My Lists/ '),'Research/My Lists');
+ assert.equal(normalizeFolder(''),'');
+ assert.throws(()=>normalizeFolder('Research/../Other'));
+ assert.throws(()=>normalizeFolder('Research//Other'));
+ assert.throws(()=>normalizeFolder('https://github.com/x/y'));
+ assert.equal(endpoint('My Lists/a#b.md'),'/contents/My%20Lists/a%23b.md');
+ assert.equal(listPath({folder:'Research/Lists'},'A.md'),'Research/Lists/A.md');
+ assert.throws(()=>listPath({folder:'Research/Lists'},'../A.md'));
+ const repo='user/project',rootScope=scopeKey({repo}),folderScope=scopeKey({repo,folder:'Checklists'});
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ let storage={cfg:{repo,token:'fake-test-token'},cache:{'Root.md':{text:'# List\n',base:'# List\n',sha:'root',dirty:false}}};
+ const calls=[];
+ const remote={'Root.md':{type:'file',sha:'root',content:'IyBMaXN0Cg=='},'Checklists/List.md':{type:'file',sha:'folder',content:'IyBMaXN0Cg=='}};
+ const dirs={'':[{type:'file',name:'Root.md',sha:'root'}],'Checklists':[{type:'file',name:'List.md',sha:'folder'},{type:'dir',name:'Sub'},{type:'file',name:'ignore.txt'}]};
+ const response=(data,status=200)=>({ok:status===200||status===201,status,statusText:'Mock',json:async()=>clone(data)});
+ globalThis.chrome={storage:{local:{get:async()=>clone(storage),set:async v=>{storage={...storage,...clone(v)}}}},alarms:{create:async()=>{}}};
+ globalThis.fetch=async(url,opts={})=>{
+  const path=decodeURIComponent(url.split('/contents')[1]||'').replace(/^\//,'');
+  calls.push({path,method:opts.method||'GET'});
+  if(opts.method==='PUT'){
+   const body=JSON.parse(opts.body);
+   if(remote[path]&&body.sha!==remote[path].sha)return response({message:'conflict'},409);
+   remote[path]={type:'file',sha:'saved',content:body.content};
+   const folder=path.split('/').slice(0,-1).join('/'),name=path.split('/').at(-1);
+   dirs[folder]=(dirs[folder]||[]).filter(x=>x.name!==name);dirs[folder].push({type:'file',name,sha:'saved'});
+   return response({content:{sha:'saved'}},201);
+  }
+  if(path in dirs)return response(dirs[path]);
+  if(path in remote)return response(remote[path]);
+  return response({message:'not found'},404);
+ };
+ const send=(scope,m)=>handle({...m,scope});
+ await assert.rejects(()=>send(rootScope,{type:'connect',repo,folder:'Missing',token:''}),/Folder not found/);
+ assert.equal(storage.cfg.folder,undefined);
+ let r=await send(rootScope,{type:'connect',repo,folder:'Checklists',token:''});
+ assert.equal(r.cfg.scope,folderScope);
+ assert.equal(Object.keys(r.cache).join(','),'List.md');
+ assert.equal(storage.cfg.token,'fake-test-token');
+ await assert.rejects(()=>send(rootScope,{type:'edit',path:'List.md',previous:'# List\n',text:'wrong'}),/changed in another editor/);
+ await send(folderScope,{type:'edit',path:'List.md',previous:'# List\n',text:'# List\n- [ ] A\n'});
+ await assert.rejects(()=>send(folderScope,{type:'connect',repo,folder:'',token:''}),/resolve all local drafts/);
+ await send(folderScope,{type:'new',path:'New.md',initialText:'# New\n'});
+ await send(folderScope,{type:'sync'});
+ assert.equal(calls.filter(c=>c.method==='PUT').map(c=>c.path).sort().join(','),'Checklists/List.md,Checklists/New.md');
+ assert.equal(storage.cache['List.md'].dirty,false);
+ await send(folderScope,{type:'edit',path:'List.md',previous:'# List\n- [ ] A\n',text:'local'});
+ await send(folderScope,{type:'discard',path:'List.md'});
+ assert.equal(storage.cache['List.md'].text,'# List\n- [ ] A\n');
+ r=await send(folderScope,{type:'connect',repo,folder:'',token:''});
+ assert.equal(Object.keys(r.cache).join(','),'Root.md');
+ assert.equal(r.cfg.scope,rootScope);
+ console.log('Folder synchronization tests passed');
+})().catch(e=>{console.error(e);process.exitCode=1;throw e});
