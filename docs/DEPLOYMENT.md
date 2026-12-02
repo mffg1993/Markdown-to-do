@@ -16,7 +16,7 @@ From a checked-out source directory, run the automated checks in TESTING.md, the
 python3 scripts/package.py
 ```
 
-On Windows, use `py scripts/package.py` if needed. The script uses only Python's standard library, reads the manifest version, creates dist/Markdown-Tasks-vVERSION.zip containing only runtime files at the ZIP root, and writes a SHA-256 checksum. It does not read the data repository, tokens or Chrome profile. Node and Python are needed for development packaging, not installation.
+On Windows, use `py scripts/package.py` if needed. The script uses only Python's standard library, reads the manifest version, creates dist/Markdown-Tasks-vVERSION.zip containing runtime files plus `LICENSE.md` at the ZIP root, and writes a SHA-256 checksum. It does not read the data repository, tokens or Chrome profile. Node and Python are needed for development packaging, not installation.
 
 ## Publish a public preview prerelease
 
