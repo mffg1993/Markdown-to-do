@@ -2,7 +2,7 @@
 
 ## Supported version
 
-2.6.0 is the current private beta. It is not a security-audited production service. Use a disposable data repository for initial testing.
+2.6.0 is the current public preview. It is not a security-audited production service. Use a disposable data repository for initial testing.
 
 ## Credentials and data
 
@@ -12,7 +12,7 @@ No credentials are needed for building or packaging the extension. Do not commit
 
 ## Sharing
 
-Source repository access does not grant access to personal list repositories. Testers should create their own private data repository. Sharing a list repository intentionally grants the assigned collaborators access under GitHub's permissions. Keep the source repository private for this beta. No public or open-source license is granted by this document.
+Public source repository access does not grant access to personal list repositories. Users should create their own private data repository. Sharing a list repository intentionally grants the assigned collaborators access under GitHub's permissions. The software is available under [PolyForm Noncommercial 1.0.0](LICENSE.md); it is source available, not OSI open source. Commercial use requires separate permission.
 
 ## Incident response
 

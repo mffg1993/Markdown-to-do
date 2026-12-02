@@ -1,12 +1,14 @@
 # Markdown Tasks
 
-**v2.6.0 · Chrome desktop · Private beta**
+**v2.6.0 · Chrome desktop · Public preview**
 
-A lightweight, project-oriented checklist manager that keeps your tasks in ordinary Markdown files on GitHub. Use it for manuscript revisions, meeting follow-ups, experiments, or any project that has a clear set of things to complete.
+A source-available, project-oriented checklist manager that keeps your tasks in ordinary Markdown files on GitHub. Use it for manuscript revisions, meeting follow-ups, experiments, or any project that has a clear set of things to complete.
 
 **Your checklists, your files, your repository.** No dedicated server, database, subscription, or proprietary file format.
 
-[Download the extension](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) · [Installation guide](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [Changelog](CHANGELOG.md)
+[Download the Chrome extension](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) · [Installation guide](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [License](LICENSE.md) · [Sharing notes](docs/ANNOUNCEMENT.md) · [Changelog](CHANGELOG.md)
+
+This is an unpacked **desktop Chrome** extension distributed through GitHub, not a Chrome Web Store listing. Install it with Chrome's Developer mode and load the folder containing `manifest.json`. Keep the extracted folder in place for future updates. Start with a disposable private data repository.
 
 ## What it does
 
@@ -28,7 +30,7 @@ A lightweight, project-oriented checklist manager that keeps your tasks in ordin
 
 ### 1. Install the extension
 
-1. Download the [current ZIP](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) (requires access to this private source repository). Extract it to a permanent folder.
+1. Download the [current ZIP](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) from this source repository. Extract it to a permanent folder.
 2. Open `chrome://extensions` in Chrome and enable Developer mode.
 3. Click **Load unpacked** and choose the folder containing `manifest.json`.
 4. Pin Markdown Tasks to your toolbar. Use **Open tab** for a larger editor.
@@ -126,10 +128,14 @@ See [SECURITY.md](SECURITY.md).
 | [Security](SECURITY.md) | Credentials, privacy and reporting |
 | [Changelog](CHANGELOG.md) | Version history |
 
-## Beta status
+## Public preview status
 
 Model tests and mocked worker synchronization tests have passed during development. Live Chrome, authenticated GitHub and multi-device acceptance testing are still pending. Use a disposable private repository for initial testing.
 
 Current scope: desktop Chrome, one repository/folder at a time, line-oriented Markdown parsing, no recursive folder scanning or automatic conflict merging. TXT conversion is heuristic. Chrome Web Store distribution, automatic extension updates, Safari and mobile support are not yet included.
 
-This source repository is currently private. Access to the extension source does not grant access to anyone's checklist data.
+The source code and your checklist data live in separate repositories. Making this source repository public does not make any user's checklist repository public.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md) permits noncommercial use, modification and redistribution under its terms. Educational institutions and public research organizations are included among its permitted users. Commercial use requires separate permission from the copyright holder. This is **source available**, not an OSI open-source license. Do not publish tokens or private checklist contents in an issue.
