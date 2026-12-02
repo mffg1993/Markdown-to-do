@@ -1,6 +1,6 @@
 # Contributing
 
-This is a private beta. Coordinate access and proposed changes with the repository owner.
+This is a public preview. Open an issue with a sanitized reproduction for a bug or feature request. Coordinate code contributions with the repository owner before submitting a pull request; contributions do not automatically grant the owner rights to license your work commercially. See [LICENSE.md](LICENSE.md) for the source license.
 
 1. Create a feature branch from main.
 2. Keep the browser UI, pure model functions and GitHub worker separated.
