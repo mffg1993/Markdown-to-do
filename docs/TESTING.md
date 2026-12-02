@@ -80,7 +80,7 @@ Use an initialized disposable private repository and a separate scoped token. Do
 
 ## Release gate
 
-Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.6.0, including mocked folder synchronization. Live browser and GitHub acceptance remain unverified. Label this release a private beta until the checklist is completed; fix data-loss or authentication defects before broader distribution.
+Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.6.0, including mocked folder synchronization. Live browser and GitHub acceptance remain unverified. Label this release a public preview until the checklist is completed; fix data-loss or authentication defects before recommending it for important lists or broad adoption.
 
 ### Folder storage
 
