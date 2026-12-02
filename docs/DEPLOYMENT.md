@@ -2,11 +2,11 @@
 
 ## Distribution model
 
-Distribute the unpacked Chrome extension from the private source repository, independently of personal Markdown repositories. This is a small beta, not a Chrome Web Store listing or hosted web app. GitHub Pages does not install Chrome extensions. Do not make the source or any list repository public as part of this process.
+Distribute the unpacked desktop Chrome extension from this source repository, independently of personal Markdown repositories. This is a public preview, not a Chrome Web Store listing or hosted web app. GitHub Pages does not install Chrome extensions. Keep personal checklist repositories private unless their owners deliberately choose to share them. The software is available under [PolyForm Noncommercial 1.0.0](../LICENSE.md).
 
 ## Installable source archive
 
-GitHub's Code → Download ZIP is already installable after extraction because manifest.json is at the source root. A commit-specific source archive provides a reproducible snapshot. Users must be signed in with access to the private source repository.
+GitHub's Code → Download ZIP is already installable after extraction because manifest.json is at the source root. A commit-specific source archive provides a reproducible snapshot. A public source repository can be downloaded without a GitHub account.
 
 ## Package a release locally
 
@@ -18,17 +18,17 @@ python3 scripts/package.py
 
 On Windows, use `py scripts/package.py` if needed. The script uses only Python's standard library, reads the manifest version, creates dist/Markdown-Tasks-vVERSION.zip containing only runtime files at the ZIP root, and writes a SHA-256 checksum. It does not read the data repository, tokens or Chrome profile. Node and Python are needed for development packaging, not installation.
 
-## Publish a private prerelease
+## Publish a public preview prerelease
 
 1. Ensure the intended commit is on main and tests pass.
 2. Open https://github.com/mffg1993/Markdown-to-do/releases/new while signed in as an authorized maintainer.
 3. Create tag v2.6.0 targeting the verified commit (or use the manifest version for future releases).
-4. Use title Markdown Tasks v2.6.0 — Private beta. Copy the corresponding CHANGELOG entry and state the live acceptance limitations.
+4. Use title Markdown Tasks v2.6.0 — Public preview. Copy the corresponding CHANGELOG entry and state the live acceptance limitations.
 5. Attach the generated runtime ZIP and checksum; select **Set as a pre-release**; publish.
-6. Invite only intended testers to the private source repository, or privately distribute the ZIP. Each tester uses their own private lists and scoped token.
+6. Link to the public source repository and release from the announcement. Each user should use their own private data repository and scoped token unless intentionally collaborating.
 7. Ask testers to complete TESTING.md using disposable data before using important lists.
 
-A source ZIP is automatically available for GitHub tags. The runtime ZIP is the preferred download if attached. Release publication and invitations require repository access; this project does not configure public distribution.
+A source ZIP is automatically available for GitHub tags. The runtime ZIP is the preferred download if attached. Publishing a release does not change repository visibility; verify public access separately before sharing a link.
 
 ## Versioning and rollback
 
