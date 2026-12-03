@@ -30,6 +30,12 @@ async function folderEntries(cfg){
  if(!Array.isArray(entries))throw Error('Selected path is not a folder.');
  return entries;
 }
+// A draft can be uploaded over a newer revision only if it already contains
+// every remote line changed since its base. Structural edits need manual review.
+function containsRemoteEdits(base,remote,draft){
+ const b=base.split('\n'),r=remote.split('\n'),d=draft.split('\n');
+ return b.length===r.length&&r.length===d.length&&r.every((line,i)=>line===b[i]||line===d[i]);
+}
 async function syncOne(cfg,cache,p){
  let c=cache[p];
  try{
@@ -41,9 +47,21 @@ async function syncOne(cfg,cache,p){
   const remote=r?decode(r.content):'';
   if(!c?.dirty){cache[p]={text:remote,base:remote,sha:r.sha,dirty:false};return}
   if(r&&remote===c.text){cache[p]={text:remote,base:remote,sha:r.sha,dirty:false};return}
-  if((r?.sha??null)!==(c.sha??null)){c.error='Conflict: remote file changed. Export draft or reload remote.';return}
-  const payload={message:'Update '+remotePath,content:encode(c.text)};if(c.sha)payload.sha=c.sha;
-  const result=await api(cfg,endpoint(remotePath),{method:'PUT',body:JSON.stringify(payload)});
+  if((r?.sha??null)!==(c.sha??null)&&(!r||!containsRemoteEdits(c.base,remote,c.text))){c.error='Conflict: remote file changed. Export draft or reload remote.';return}
+  let sha=r?.sha??null,result;
+  for(let attempt=0;attempt<2;attempt++){
+   const payload={message:'Update '+remotePath,content:encode(c.text)};if(sha)payload.sha=sha;
+   try{result=await api(cfg,endpoint(remotePath),{method:'PUT',body:JSON.stringify(payload)});break}
+   catch(e){
+    if(e.code!==409||attempt)throw e;
+    const latest=await api(cfg,endpoint(remotePath));
+    if(latest.type!=='file')throw Error('Conflict: remote path is no longer a file. Export draft.');
+    const current=decode(latest.content);
+    if(current===c.text){cache[p]={text:current,base:current,sha:latest.sha,dirty:false};return}
+    if(!containsRemoteEdits(c.base,current,c.text)){c.error='Conflict: remote file changed while syncing. Local draft kept; export it before reloading remote.';return}
+    sha=latest.sha;
+   }
+  }
   cache[p]={text:c.text,base:c.text,sha:result.content.sha,dirty:false};
  }catch(e){if(c)c.error=e.message;else throw e}
 }

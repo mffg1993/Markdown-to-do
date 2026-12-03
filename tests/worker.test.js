@@ -13,6 +13,7 @@ const {normalizeFolder,scopeKey,endpoint,listPath,handle}=require('../worker.js'
  const clone=x=>JSON.parse(JSON.stringify(x));
  let storage={cfg:{repo,token:'fake-test-token'},cache:{'Root.md':{text:'# List\n',base:'# List\n',sha:'root',dirty:false}}};
  const calls=[];
+ let raceOnce=false;
  const remote={'Root.md':{type:'file',sha:'root',content:'IyBMaXN0Cg=='},'Checklists/List.md':{type:'file',sha:'folder',content:'IyBMaXN0Cg=='}};
  const dirs={'':[{type:'file',name:'Root.md',sha:'root'}],'Checklists':[{type:'file',name:'List.md',sha:'folder'},{type:'dir',name:'Sub'},{type:'file',name:'ignore.txt'}]};
  const response=(data,status=200)=>({ok:status===200||status===201,status,statusText:'Mock',json:async()=>clone(data)});
@@ -22,6 +23,11 @@ const {normalizeFolder,scopeKey,endpoint,listPath,handle}=require('../worker.js'
   calls.push({path,method:opts.method||'GET'});
   if(opts.method==='PUT'){
    const body=JSON.parse(opts.body);
+   if(raceOnce&&path==='Checklists/List.md'){
+    raceOnce=false;
+    remote[path]={type:'file',sha:'raced',content:body.content};
+    return response({message:'stale SHA'},409);
+   }
    if(remote[path]&&body.sha!==remote[path].sha)return response({message:'conflict'},409);
    remote[path]={type:'file',sha:'saved',content:body.content};
    const folder=path.split('/').slice(0,-1).join('/'),name=path.split('/').at(-1);
@@ -52,5 +58,22 @@ const {normalizeFolder,scopeKey,endpoint,listPath,handle}=require('../worker.js'
  r=await send(folderScope,{type:'connect',repo,folder:'',token:''});
  assert.equal(Object.keys(r.cache).join(','),'Root.md');
  assert.equal(r.cfg.scope,rootScope);
+ r=await send(rootScope,{type:'connect',repo,folder:'Checklists',token:''});
+ await send(folderScope,{type:'edit',path:'List.md',previous:'# List\n- [ ] A\n',text:'# List\n- [x] A\n'});
+ raceOnce=true;
+ await send(folderScope,{type:'sync'});
+ assert.equal(storage.cache['List.md'].dirty,false);
+ assert.equal(storage.cache['List.md'].sha,'raced');
+ remote['Checklists/List.md']={type:'file',sha:'newer',content:Buffer.from('# Remote\n- [x] A\n').toString('base64')};
+ await send(folderScope,{type:'edit',path:'List.md',previous:'# List\n- [x] A\n',text:'# Remote\n- [ ] A\n'});
+ await send(folderScope,{type:'sync'});
+ assert.equal(storage.cache['List.md'].dirty,false);
+ assert.equal(Buffer.from(remote['Checklists/List.md'].content,'base64').toString(),'# Remote\n- [ ] A\n');
+ remote['Checklists/List.md']={type:'file',sha:'other',content:Buffer.from('# Different\n- [ ] A\n').toString('base64')};
+ await send(folderScope,{type:'edit',path:'List.md',previous:'# Remote\n- [ ] A\n',text:'# Mine\n- [ ] A\n'});
+ await send(folderScope,{type:'sync'});
+ assert.equal(storage.cache['List.md'].dirty,true);
+ assert.match(storage.cache['List.md'].error,/Conflict/);
+ assert.equal(storage.cache['List.md'].text,'# Mine\n- [ ] A\n');
  console.log('Folder synchronization tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;throw e});

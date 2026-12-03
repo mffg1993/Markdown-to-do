@@ -13,7 +13,7 @@ Desktop Chrome (121+), Firefox (140+) or macOS Safari with Manifest V3 support; 
 
 ## Firefox and Safari
 
-Run `python3 scripts/package.py` from the source checkout to make two runtime archives in `dist/`. The plain `Markdown-Tasks-v2.7.0.zip` is for Chrome and macOS Safari. `Markdown-Tasks-Firefox-v2.7.0.zip` includes Firefox's add-on ID and data-transmission declaration. Extract the appropriate archive before loading it. The source checkout itself can be loaded temporarily in Firefox while developing, but use the Firefox archive when submitting for signing.
+Run `python3 scripts/package.py` from the source checkout to make two runtime archives in `dist/`. The plain `Markdown-Tasks-v2.7.1.zip` is for Chrome and macOS Safari. `Markdown-Tasks-Firefox-v2.7.1.zip` includes Firefox's add-on ID and data-transmission declaration. Extract the appropriate archive before loading it. The source checkout itself can be loaded temporarily in Firefox while developing, but use the Firefox archive when submitting for signing.
 
 ### Firefox (desktop)
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.1 — Synchronization conflict recovery
+
+- On a stale upload response, reread GitHub and keep the local draft if the remote copy differs.
+- When the local draft already contains every remote line change, retry safely with the latest file SHA.
+- Cover the stale SHA and conflicting edit cases with mocked worker tests.
+
 ## 2.7.0 — Cross-browser preview
 
 - Run one Manifest V3 background script as a Chrome service worker or as a Firefox/Safari event page.

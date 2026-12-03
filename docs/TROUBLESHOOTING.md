@@ -6,6 +6,7 @@
 | 401 Unauthorized | Check token expiration, regenerate a scoped token and reconnect. |
 | 403 Forbidden | Check Contents read/write, selected repository, organization approval and API rate limits. |
 | 404 Not Found | Confirm owner/repo, private access and that the default branch has an initial commit. |
+| 409 SHA mismatch | A remote edit reached GitHub before this upload. Export the local draft first, update to 2.7.1 and click Sync now. If a conflict remains, compare and merge both copies as described below. |
 | Lists disappeared after migration | Update to v2.6.0, set Repository folder to Checklists (or your chosen folder), save connection, and sync. Do not recreate root files. |
 | No tasks | Select a .md file directly inside the configured folder; use Markdown checkbox syntax outside fenced code. |
 | Missing tasks | Clear both filters and expand headings; inspect full Markdown source. |
@@ -29,7 +30,7 @@
 5. Apply source changes, click Sync now, and verify GitHub.
 6. If the remote file was deleted, keep the exported draft and import it as a new file or recreate the file directly on GitHub.
 
-Do not remove the extension, change repositories or folders, discard drafts or clear Chrome data before exporting unsynchronized work. GitHub cannot recover text that was never uploaded.
+Do not remove the extension, change repositories or folders, discard drafts or clear browser extension data before exporting unsynchronized work. GitHub cannot recover text that was never uploaded.
 
 ## Reporting a bug
 
