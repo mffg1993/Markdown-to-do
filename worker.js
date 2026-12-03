@@ -34,7 +34,23 @@ async function folderEntries(cfg){
 // every remote line changed since its base. Structural edits need manual review.
 function containsRemoteEdits(base,remote,draft){
  const b=base.split('\n'),r=remote.split('\n'),d=draft.split('\n');
- return b.length===r.length&&r.length===d.length&&r.every((line,i)=>line===b[i]||line===d[i]);
+ if(b.length===r.length&&r.length===d.length&&r.every((line,i)=>line===b[i]||line===d[i]))return true;
+ // Task completion can be matched by its unique text even if the local draft
+ // inserted or reordered other tasks. Never infer a merge for remote prose,
+ // renamed tasks, or duplicate task titles.
+ if(b.length!==r.length)return false;
+ const identity=line=>line.replace(/^(\s*(?:[-*+]|\d+[.)])\s*)\[[ xX]\]/,'$1[ ]');
+ const checkbox=line=>line.match(/^\s*(?:[-*+]|\d+[.)])\s*\[([ xX])\]/)?.[1]?.toLowerCase();
+ const counts=(lines,key)=>lines.filter(line=>identity(line)===key).length;
+ for(let i=0;i<b.length;i++){
+  if(b[i]===r[i])continue;
+  if(!checkbox(b[i])||!checkbox(r[i])||identity(b[i])!==identity(r[i]))return false;
+  const key=identity(b[i]);
+  if(counts(b,key)!==1||counts(r,key)!==1||counts(d,key)!==1)return false;
+  const local=d.find(line=>identity(line)===key);
+  if(checkbox(local)!==checkbox(r[i]))return false;
+ }
+ return true;
 }
 async function syncOne(cfg,cache,p){
  let c=cache[p];

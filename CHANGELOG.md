@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.2 — Checkbox sync recovery
+
+- Recognize remote checkbox changes already present in a local draft even when tasks have been added or reordered. Keep conflicts for ambiguous duplicate titles and remote prose edits.
+- Add a regression check for the Firefox test list case.
+
 ## 2.7.1 — Synchronization conflict recovery
 
 - On a stale upload response, reread GitHub and keep the local draft if the remote copy differs.

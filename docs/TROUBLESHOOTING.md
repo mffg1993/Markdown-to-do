@@ -6,7 +6,7 @@
 | 401 Unauthorized | Check token expiration, regenerate a scoped token and reconnect. |
 | 403 Forbidden | Check Contents read/write, selected repository, organization approval and API rate limits. |
 | 404 Not Found | Confirm owner/repo, private access and that the default branch has an initial commit. |
-| 409 SHA mismatch | A remote edit reached GitHub before this upload. Export the local draft first, update to 2.7.1 and click Sync now. If a conflict remains, compare and merge both copies as described below. |
+| 409 SHA mismatch | A remote edit reached GitHub before this upload. Export the local draft first, update to 2.7.2 and click Sync now. If a conflict remains, compare and merge both copies as described below. |
 | Lists disappeared after migration | Update to v2.6.0, set Repository folder to Checklists (or your chosen folder), save connection, and sync. Do not recreate root files. |
 | No tasks | Select a .md file directly inside the configured folder; use Markdown checkbox syntax outside fenced code. |
 | Missing tasks | Clear both filters and expand headings; inspect full Markdown source. |

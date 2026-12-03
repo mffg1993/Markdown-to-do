@@ -22,8 +22,8 @@ On Windows, use `py scripts/package.py` if needed. The script uses only Python's
 
 1. Ensure the intended commit is on main and tests pass.
 2. Open https://github.com/mffg1993/Markdown-to-do/releases/new while signed in as an authorized maintainer.
-3. Create tag v2.7.1 targeting the verified commit (or use the manifest version for future releases).
-4. Use title Markdown Tasks v2.7.1 — Public preview. Copy the corresponding CHANGELOG entry and state the live acceptance limitations.
+3. Create tag v2.7.2 targeting the verified commit (or use the manifest version for future releases).
+4. Use title Markdown Tasks v2.7.2 — Public preview. Copy the corresponding CHANGELOG entry and state the live acceptance limitations.
 5. Attach both runtime ZIPs and checksums; select **Set as a pre-release**; publish. Firefox requires signing for a lasting install; Safari requires an Apple app package.
 6. Link to the public source repository and release from the announcement. Each user should use their own private data repository and scoped token unless intentionally collaborating.
 7. Ask testers to complete TESTING.md using disposable data before using important lists.

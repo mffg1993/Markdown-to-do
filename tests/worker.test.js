@@ -75,5 +75,11 @@ const {normalizeFolder,scopeKey,endpoint,listPath,handle}=require('../worker.js'
  assert.equal(storage.cache['List.md'].dirty,true);
  assert.match(storage.cache['List.md'].error,/Conflict/);
  assert.equal(storage.cache['List.md'].text,'# Mine\n- [ ] A\n');
+ await send(folderScope,{type:'discard',path:'List.md'});
+ remote['Checklists/List.md']={type:'file',sha:'checked-remotely',content:Buffer.from('# Different\n- [x] A\n').toString('base64')};
+ await send(folderScope,{type:'edit',path:'List.md',previous:'# Different\n- [ ] A\n',text:'# Different\n- [ ] B\n- [x] A\n'});
+ await send(folderScope,{type:'sync'});
+ assert.equal(storage.cache['List.md'].dirty,false);
+ assert.equal(Buffer.from(remote['Checklists/List.md'].content,'base64').toString(),'# Different\n- [ ] B\n- [x] A\n');
  console.log('Folder synchronization tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;throw e});

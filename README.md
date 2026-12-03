@@ -1,6 +1,6 @@
 # Markdown Tasks
 
-**v2.7.1 · Chrome, Firefox and Safari desktop · Public preview**
+**v2.7.2 · Chrome, Firefox and Safari desktop · Public preview**
 
 A source-available, project-oriented checklist manager that keeps your tasks in ordinary Markdown files on GitHub. Use it for manuscript revisions, meeting follow-ups, experiments, or any project that has a clear set of things to complete.
 
