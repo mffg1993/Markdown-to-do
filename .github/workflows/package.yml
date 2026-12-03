@@ -1,4 +1,4 @@
-name: Test and package Chrome extension
+name: Test and package browser extensions
 on:
   push:
     branches: [main]
@@ -24,8 +24,9 @@ jobs:
           node --check worker.js
           node tests/model.test.js
           node tests/worker.test.js
-      - name: Package runtime files
-        run: python3 scripts/package.py
+          node tests/browser.test.js
+      - name: Package and check browser archives
+        run: python3 tests/package.test.py
       - name: Upload installable archive and checksum
         uses: actions/upload-artifact@v4
         with:

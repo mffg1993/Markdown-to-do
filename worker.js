@@ -1,4 +1,5 @@
 let queue=Promise.resolve();
+const extension=()=>typeof browser!=='undefined'?browser:chrome;
 const serial=fn=>{const p=queue.then(fn);queue=p.catch(()=>{});return p};
 const encode=s=>{const a=new TextEncoder().encode(s);let r='';for(let i=0;i<a.length;i+=8192)r+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(r)};
 const decode=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
@@ -20,8 +21,8 @@ async function api(cfg,p,opts={}){
  const r=await fetch('https://api.github.com/repos/'+cfg.repo+p,{...opts,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}});
  if(!r.ok){const j=await r.json().catch(()=>({}));const e=Error(r.status+': '+(j.message||r.statusText));e.code=r.status;throw e}return r.json();
 }
-async function state(){const s=await chrome.storage.local.get(['cfg','cache']);return {cfg:s.cfg||{},cache:s.cache||{}}}
-async function save(cache){await chrome.storage.local.set({cache})}
+async function state(){const s=await extension().storage.local.get(['cfg','cache']);return {cfg:s.cfg||{},cache:s.cache||{}}}
+async function save(cache){await extension().storage.local.set({cache})}
 async function folderEntries(cfg){
  let entries;
  try{entries=await api(cfg,endpoint(cfg.folder||''))}
@@ -68,16 +69,16 @@ async function handle(m){
   const entries=await folderEntries(next);
   const candidate=changed?{}:cache;
   await refresh(next,candidate,entries,false);
-  cfg=next;cache=candidate;await chrome.storage.local.set({cfg,cache});
+  cfg=next;cache=candidate;await extension().storage.local.set({cfg,cache});
  }else if(m.type==='edit'){
   const c=cache[m.path];listPath(cfg,m.path);
   if(!c||c.text!==m.previous)throw Error('Local file changed in another window; copy your edit before refreshing.');
-  cache[m.path]={...c,text:m.text,dirty:m.text!==c.base||c.sha==null};await save(cache);await chrome.alarms.create('upload',{delayInMinutes:0.5});
+  cache[m.path]={...c,text:m.text,dirty:m.text!==c.base||c.sha==null};await save(cache);await extension().alarms.create('upload',{delayInMinutes:0.5});
  }else if(m.type==='new'){
   if(!/^[\w -]+\.md$/i.test(m.path)||cache[m.path])throw Error('Invalid or existing filename');
   listPath(cfg,m.path);
   if(m.initialText!==undefined&&(typeof m.initialText!=='string'||m.initialText.length>1000000))throw Error('Invalid or oversized imported content');
-  cache[m.path]={text:m.initialText??('# '+m.path.slice(0,-3)+'\n\n'),base:'',sha:null,dirty:true};await save(cache);await chrome.alarms.create('upload',{delayInMinutes:0.5});
+  cache[m.path]={text:m.initialText??('# '+m.path.slice(0,-3)+'\n\n'),base:'',sha:null,dirty:true};await save(cache);await extension().alarms.create('upload',{delayInMinutes:0.5});
  }else if(m.type==='discard'){
   const r=await api(cfg,endpoint(listPath(cfg,m.path)));if(r.type!=='file')throw Error('Selected path is not a regular file.');
   const t=decode(r.content);cache[m.path]={text:t,base:t,sha:r.sha,dirty:false};await save(cache);
@@ -85,9 +86,15 @@ async function handle(m){
  return {ok:true,cache,cfg:{repo:cfg.repo||'',folder:cfg.folder||'',scope:scopeKey(cfg),connected:!!cfg.token}};
 }
 if(typeof module!=='undefined')module.exports={normalizeFolder,scopeKey,endpoint,listPath,handle};
-if(typeof chrome!=='undefined'&&chrome.runtime){
- chrome.runtime.onMessage.addListener((m,s,reply)=>{serial(()=>handle(m)).then(reply,e=>reply({ok:false,error:e.message}));return true});
- chrome.alarms.onAlarm.addListener(()=>serial(async()=>{const {cfg,cache}=await state();if(cfg.token)await refresh(cfg,cache)}).catch(e=>console.warn(e.message)));
- async function setup(){if(!await chrome.alarms.get('poll'))await chrome.alarms.create('poll',{periodInMinutes:1})}
- chrome.runtime.onInstalled.addListener(setup);chrome.runtime.onStartup.addListener(setup);setup();
+if(typeof browser!=='undefined'||typeof chrome!=='undefined'&&chrome.runtime){
+ const ext=extension();
+ // Firefox and Safari accept a Promise response; Chrome needs the callback and `true`.
+ ext.runtime.onMessage.addListener((m,s,reply)=>{
+  const result=serial(()=>handle(m)).catch(e=>({ok:false,error:e.message}));
+  if(typeof browser!=='undefined')return result;
+  result.then(reply);return true;
+ });
+ ext.alarms.onAlarm.addListener(()=>serial(async()=>{const {cfg,cache}=await state();if(cfg.token)await refresh(cfg,cache)}).catch(e=>console.warn(e.message)));
+ async function setup(){if(!await ext.alarms.get('poll'))await extension().alarms.create('poll',{periodInMinutes:1})}
+ ext.runtime.onInstalled.addListener(setup);ext.runtime.onStartup.addListener(setup);setup();
 }

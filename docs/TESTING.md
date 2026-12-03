@@ -10,9 +10,11 @@ node --check app.js
 node --check worker.js
 node tests/model.test.js
 node tests/worker.test.js
+node tests/browser.test.js
+python3 tests/package.test.py
 ```
 
-The model tests cover task parsing, completion, editing, nested block movement/deletion, fenced code, priority changes and preservation, combined filters and parent/heading context, and TXT conversion. Model tests exercise pure Markdown transformations, including notes, progress, deadline metadata, links and archive operations. Separate worker tests mock Chrome storage and GitHub API responses to exercise folder synchronization and scope switching. Neither suite exercises live Chrome DOM interactions or authenticated GitHub requests.
+The model tests cover task parsing, completion, editing, nested block movement/deletion, fenced code, priority changes and preservation, combined filters and parent/heading context, and TXT conversion. Model tests exercise pure Markdown transformations, including notes, progress, deadline metadata, links and archive operations. Worker tests mock extension storage and GitHub to exercise folder synchronization and scope switching. Browser tests check both callback and Promise message responses, and package tests inspect browser-specific archives. None exercises a live browser or authenticated GitHub requests.
 
 ## Manual acceptance checklist
 
@@ -27,6 +29,16 @@ Use an initialized disposable private repository and a separate scoped token. Do
 - [ ] Create, collapse and move nested tasks; delete a disposable task block.
 - [ ] Edit raw Markdown, Apply, export, and check non-task prose.
 - [ ] Open full tab and popup separately.
+
+### Firefox and Safari preview
+
+- [ ] Load the Firefox archive temporarily in Firefox 140+; open popup and full tab without background or manifest errors.
+- [ ] Load the plain archive as a macOS Safari temporary extension; grant GitHub website access, then open popup and full tab.
+- [ ] In each browser, create and edit a disposable list, press Sync now, and check the exact Markdown and GitHub commit.
+- [ ] Close the popup, edit a disposable list, and verify the upload alarm while the browser remains running.
+- [ ] Close and reopen each browser, reinstall temporary extensions if needed, and confirm remote list retrieval.
+- [ ] Test simultaneous remote changes, offline edits and conflict recovery in both browsers.
+- [ ] On a Mac, run the Safari packager, inspect its warnings, and build the generated Xcode app before claiming a lasting install or iOS support.
 
 ### Priorities and filters
 
@@ -80,7 +92,7 @@ Use an initialized disposable private repository and a separate scoped token. Do
 
 ## Release gate
 
-Record Chrome version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.6.0, including mocked folder synchronization. Live browser and GitHub acceptance remain unverified. Label this release a public preview until the checklist is completed; fix data-loss or authentication defects before recommending it for important lists or broad adoption.
+Record browser version, OS, tested commit, date and pass/fail results. Automated model tests and JavaScript parsing passed during development of 2.6.0, including mocked folder synchronization. Live browser and GitHub acceptance remain unverified. Label this release a public preview until the checklist is completed; fix data-loss or authentication defects before recommending it for important lists or broad adoption.
 
 ### Folder storage
 

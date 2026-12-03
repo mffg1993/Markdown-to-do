@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.0 — Cross-browser preview
+
+- Run one Manifest V3 background script as a Chrome service worker or as a Firefox/Safari event page.
+- Use Promise-based Firefox/Safari extension APIs while retaining Chrome message callbacks.
+- Produce a separate Firefox package with an add-on ID and authentication-data transmission declaration; the plain archive supports Chrome and temporary macOS Safari installation.
+- Document browser-specific installation, signing and live acceptance checks. Firefox and Safari have not yet been verified on their native browsers.
+
 ## 2.6.0 — Private beta
 
 - Select an existing GitHub repository folder, including nested paths; legacy root connections remain supported.

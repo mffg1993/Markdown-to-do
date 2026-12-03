@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Markdown Tasks",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Edit and synchronize Markdown tasks with GitHub.",
   "permissions": [
     "storage",
@@ -11,6 +11,7 @@
     "https://api.github.com/*"
   ],
   "background": {
+    "scripts": ["worker.js"],
     "service_worker": "worker.js"
   },
   "action": {

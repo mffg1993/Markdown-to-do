@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Desktop Google Chrome, a GitHub account, access to the source repository or its unpacked ZIP, and an initialized private GitHub repository for lists (dedicated repository or an existing repository folder). No developer tools are required for normal use.
+Desktop Chrome (121+), Firefox (140+) or macOS Safari with Manifest V3 support; a GitHub account; extension files; and an initialized private GitHub repository for lists (dedicated repository or an existing repository folder).
 
 ## Install from GitHub
 
@@ -10,6 +10,24 @@ Desktop Google Chrome, a GitHub account, access to the source repository or its 
 2. Extract it to a permanent directory. The selected directory must contain manifest.json directly. Do not delete it after installation.
 3. In Chrome enter chrome://extensions in the address bar; enable Developer mode; choose Load unpacked.
 4. Select the extracted directory. Pin the extension using the puzzle-piece menu. Open the popup or click Open tab.
+
+## Firefox and Safari
+
+Run `python3 scripts/package.py` from the source checkout to make two runtime archives in `dist/`. The plain `Markdown-Tasks-v2.7.0.zip` is for Chrome and macOS Safari. `Markdown-Tasks-Firefox-v2.7.0.zip` includes Firefox's add-on ID and data-transmission declaration. Extract the appropriate archive before loading it. The source checkout itself can be loaded temporarily in Firefox while developing, but use the Firefox archive when submitting for signing.
+
+### Firefox (desktop)
+
+1. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**. Select the extracted Firefox archive's `manifest.json`.
+2. Pin the extension, open it, and set up GitHub as described below. Verify `api.github.com` is allowed in the add-on's permissions if GitHub requests fail.
+3. Temporary add-ons are removed when Firefox closes. A lasting Firefox installation needs a signed XPI from [Mozilla Add-ons](https://addons.mozilla.org/developers/); a raw ZIP from this repository is not a permanent Firefox install. The Firefox package declares transmission of authentication information because the user-supplied GitHub token is sent to GitHub. Review the AMO privacy form before submission.
+
+### Safari (macOS)
+
+1. In Safari Settings → Advanced, enable web developer features. In Settings → Developer, enable unsigned extensions, then choose **Add Temporary Extension…** and select the extracted plain archive's folder or ZIP. Allow access to `api.github.com` in Safari's extension settings when prompted.
+2. Open the popup, connect a disposable GitHub repository, and run **Sync now** to confirm GitHub access. Temporary Safari extensions expire after 24 hours or when Safari quits.
+3. For lasting installation or iOS testing, on a Mac with Xcode run `xcrun safari-web-extension-packager /path/to/extracted/extension --copy-resources` and build the generated app in Xcode. Apple signing and distribution are separate steps. This repository does not include a signed Safari app. Apple also offers an App Store Connect web packager.
+
+Each browser has separate extension storage: connect it with its own scoped token. Sync or export any dirty drafts before changing browsers. Safari local extension storage is limited, so export large lists regularly.
 
 ## Create a data repository and token
 
