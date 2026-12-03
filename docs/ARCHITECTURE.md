@@ -11,10 +11,10 @@ Popup / full browser tab (index.html, style.css)
      |
      worker.js — serialized messages and alarm-triggered synchronization
      |
-     chrome.storage.local <-> GitHub REST Contents API
+     browser extension storage.local <-> GitHub REST Contents API
 ```
 
-manifest.json defines Chrome Manifest V3 entry points, storage/alarms permissions and GitHub API host access. There is no external application server. The extension repository contains code only; each user's data repository holds their Markdown.
+manifest.json defines Manifest V3 entry points, storage/alarms permissions and GitHub API host access. Chrome runs worker.js as a service worker; Firefox and Safari run it as a nonpersistent background script. The Firefox archive adds an add-on ID and data-transmission declaration. There is no external application server. The extension repository contains code only; each user's data repository holds their Markdown.
 
 ## Markdown model
 
@@ -38,7 +38,7 @@ textToMarkdown uses deterministic heuristics to convert UTF-8 plain text to a ch
 
 ## Local state and messages
 
-chrome.storage.local stores cfg (repository, optional relative folder and token) and cache. Each cache record contains text, base, sha, dirty, optionally error. The base and SHA represent the last known remote file, not a guaranteed latest version. Worker messages: connect, edit, new, discard and sync. Edit requires matching previous local text, protecting against stale editor writes. Worker operations are serialized within the worker. Chrome storage changes refresh the editor. An unapplied source or import preview is transient.
+Extension storage.local stores cfg (repository, optional relative folder and token) and cache. Each cache record contains text, base, sha, dirty, optionally error. The base and SHA represent the last known remote file, not a guaranteed latest version. Worker messages: connect, edit, new, discard and sync. Edit requires matching previous local text, protecting against stale editor writes. Worker operations are serialized within the worker. Chrome storage changes refresh the editor. An unapplied source or import preview is transient.
 
 ## Synchronization
 
@@ -46,11 +46,11 @@ A new edit schedules an upload alarm (~30 seconds); polling runs roughly every m
 
 ## Security boundaries
 
-Only api.github.com is requested as a host permission. Tokens and cached task data remain in Chrome local storage, unencrypted by the extension. Token permissions should be restricted to the data repository (Contents read/write). GitHub processes requests and retains committed history under its own policies. No credentials are required by unit tests or packaging. See SECURITY.md.
+Only api.github.com is requested as a host permission. Tokens and cached task data remain in browser extension local storage, unencrypted by the extension. Token permissions should be restricted to the data repository (Contents read/write). GitHub processes requests and retains committed history under its own policies. No credentials are required by unit tests or packaging. See SECURITY.md.
 
 ## Supported scope
 
-Chrome desktop, direct .md files in one selected repository folder (or root) per installation. Use small text files and one editor window per Chrome profile where possible. API rate limits, browser storage quotas, sleeping devices and concurrent changes can affect synchronization. Multi-device behavior requires live acceptance testing. Safari and PWA support are future work.
+Desktop Chrome, Firefox and macOS Safari, direct .md files in one selected repository folder (or root) per installation. Use small text files and one editor window per Chrome profile where possible. API rate limits, browser storage quotas, sleeping devices and concurrent changes can affect synchronization. Multi-device behavior requires live acceptance testing. Browser-specific package signing, mobile testing and PWA support are future work.
 
 ## Folder scope and cache safety
 

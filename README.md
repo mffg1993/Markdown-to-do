@@ -1,14 +1,14 @@
 # Markdown Tasks
 
-**v2.6.0 · Chrome desktop · Public preview**
+**v2.7.2 · Chrome, Firefox and Safari desktop · Public preview**
 
 A source-available, project-oriented checklist manager that keeps your tasks in ordinary Markdown files on GitHub. Use it for manuscript revisions, meeting follow-ups, experiments, or any project that has a clear set of things to complete.
 
 **Your checklists, your files, your repository.** No dedicated server, database, subscription, or proprietary file format.
 
-[Download the Chrome extension](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) · [Installation guide](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [License](LICENSE.md) · [Sharing notes](docs/ANNOUNCEMENT.md) · [Changelog](CHANGELOG.md)
+[Download the source](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) · [Installation guide](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [License](LICENSE.md) · [Sharing notes](docs/ANNOUNCEMENT.md) · [Changelog](CHANGELOG.md)
 
-This is an unpacked **desktop Chrome** extension distributed through GitHub, not a Chrome Web Store listing. Install it with Chrome's Developer mode and load the folder containing `manifest.json`. Keep the extracted folder in place for future updates. Start with a disposable private data repository.
+This is a desktop WebExtension distributed as source, not a browser store listing. Chrome loads it unpacked; Firefox loads it temporarily for development until an add-on is signed; Safari on macOS loads it temporarily, or uses an Apple app package for lasting installation. See the [browser-specific installation steps](docs/INSTALLATION.md#firefox-and-safari). Start with a disposable private data repository.
 
 ## What it does
 
@@ -23,16 +23,16 @@ This is an unpacked **desktop Chrome** extension distributed through GitHub, not
 | Quick links | A small collapsible area for manuscripts, reviews, data and other project resources. |
 | Archive | Archive completed task blocks without losing their notes or progress; restore all when needed. |
 | Import and export | Convert TXT or pasted text, edit Markdown directly, and export the entire list. |
-| GitHub sync | Local drafts, automatic synchronization while Chrome runs, manual sync and conflict detection. |
+| GitHub sync | Local drafts, scheduled synchronization while the browser runs, manual sync and conflict detection. |
 | Folder storage | Select an existing folder in your repository, including nested paths; root mode remains supported. |
 
 ## Quick start
 
 ### 1. Install the extension
 
-1. Download the [current ZIP](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) from this source repository. Extract it to a permanent folder.
-2. Open `chrome://extensions` in Chrome and enable Developer mode.
-3. Click **Load unpacked** and choose the folder containing `manifest.json`.
+1. Download the [source ZIP](https://github.com/mffg1993/Markdown-to-do/archive/refs/heads/main.zip) and extract it to a permanent folder, or build the runtime archives with `python3 scripts/package.py`.
+2. For Chrome, open `chrome://extensions`, enable Developer mode, then **Load unpacked** and select the folder with `manifest.json`.
+3. For Firefox and Safari, follow [installation and development testing](docs/INSTALLATION.md#firefox-and-safari).
 4. Pin Markdown Tasks to your toolbar. Use **Open tab** for a larger editor.
 
 ### 2. Prepare your data repository
@@ -100,7 +100,7 @@ For existing Markdown, use **Markdown source → Apply source changes**. For pla
 
 ## Updating and migrating
 
-For an existing unpacked installation, export pending drafts, replace the files in the same extension directory, and click **Reload** in `chrome://extensions`. No automatic extension update is configured.
+For an existing unpacked installation, export pending drafts, replace the files in the same extension directory, and reload it in the browser's extension settings. No automatic extension update is configured.
 
 Version 2.6 introduced folder selection. To move existing lists, first sync or export drafts on every device, move the Markdown files through GitHub or Git, and configure the new folder. The extension does not move files automatically. The same repository's stored token can be reused by leaving the token field blank. Other open editors must be reopened after a location switch.
 
@@ -108,9 +108,9 @@ If your old root files have already moved and a dirty cache blocks the switch, p
 
 ## Synchronization and privacy
 
-Applied edits are saved locally. The worker schedules uploads around 30 seconds after edits and polls roughly every minute while Chrome runs; Sync now requests synchronization directly. Timing depends on network access and Chrome alarms. Remote changes that conflict with a local draft are reported rather than silently overwritten. Export drafts and merge manually when necessary.
+Applied edits are saved locally. The background script schedules uploads around 30 seconds after edits and polls roughly every minute while the browser runs; Sync now requests synchronization directly. Timing depends on network access and browser alarms, particularly in Safari. Remote changes that conflict with a local draft are reported rather than silently overwritten. Export drafts and merge manually when necessary.
 
-Tokens and cached data are stored in Chrome local storage, without additional encryption. Use expiring, repository-scoped tokens and never commit or share them. Folder selection limits normal extension operations, **not** GitHub token permissions: Contents access applies to the entire selected repository. No token is needed to build or test the code. No analytics or additional backend is implemented.
+Tokens and cached data are stored in browser extension local storage, without additional encryption. Use expiring, repository-scoped tokens and never commit or share them. Folder selection limits normal extension operations, **not** GitHub token permissions: Contents access applies to the entire selected repository. No token is needed to build or test the code. No analytics or additional backend is implemented.
 
 See [SECURITY.md](SECURITY.md).
 
@@ -130,9 +130,9 @@ See [SECURITY.md](SECURITY.md).
 
 ## Public preview status
 
-Model tests and mocked worker synchronization tests have passed during development. Live Chrome, authenticated GitHub and multi-device acceptance testing are still pending. Use a disposable private repository for initial testing.
+Model, browser message and mocked worker synchronization tests run in CI. Live Firefox, Safari, authenticated GitHub and multi-device acceptance testing remain to be completed. Use a disposable private repository for initial testing.
 
-Current scope: desktop Chrome, one repository/folder at a time, line-oriented Markdown parsing, no recursive folder scanning or automatic conflict merging. TXT conversion is heuristic. Chrome Web Store distribution, automatic extension updates, Safari and mobile support are not yet included.
+Current scope: desktop browsers, one repository/folder at a time, line-oriented Markdown parsing, no recursive folder scanning or automatic conflict merging. TXT conversion is heuristic. Store distribution, automatic extension updates and mobile testing are not yet included.
 
 The source code and your checklist data live in separate repositories. Making this source repository public does not make any user's checklist repository public.
 
